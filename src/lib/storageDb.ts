@@ -1,5 +1,6 @@
 import { ANIMALS_FANTASY_CREATURES, createInitialStudioState } from '../data/defaultBook';
 import { ImageOption, IllustrationAsset, StudioState } from '../types/book';
+import { fetchGitHubImageBlob } from './githubApi';
 
 const DB_NAME = 'ffw_book_planner_db';
 const DB_VERSION = 1;
@@ -73,14 +74,14 @@ function normalizeAssetOptions(asset: IllustrationAsset): IllustrationAsset {
   };
 }
 
-function normalizeStudioState(state: StudioState): StudioState {
+export function normalizeStudioState(state: StudioState): StudioState {
   return {
     ...state,
     assets: state.assets.map(normalizeAssetOptions),
   };
 }
 
-function applyAnimalsMigration(state: StudioState): StudioState {
+export function applyAnimalsMigration(state: StudioState): StudioState {
   const animalsPage =
     state.pages.find((p) => p.id === 'page-04') ??
     state.pages.find((p) => p.title.toLowerCase() === 'animals');
@@ -196,7 +197,7 @@ export async function saveImageFile(fileId: string, blob: Blob): Promise<void> {
   });
 }
 
-export async function getImageFile(fileId: string): Promise<Blob | null> {
+export async function getCachedImageFile(fileId: string): Promise<Blob | null> {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(FILES_STORE, 'readonly');
@@ -208,6 +209,92 @@ export async function getImageFile(fileId: string): Promise<Blob | null> {
     };
     req.onerror = () => reject(req.error ?? new Error('Failed to read image file.'));
   });
+}
+
+const inflightFetches = new Map<string, Promise<Blob | null>>();
+const githubPathRegistry = new Map<string, string>();
+
+export function registerGitHubPathsFromState(state: StudioState): void {
+  for (const asset of state.assets) {
+    if (asset.image?.fileId && asset.image.githubPath) {
+      githubPathRegistry.set(asset.image.fileId, asset.image.githubPath);
+    }
+    for (const opt of asset.options ?? []) {
+      if (opt.fileId && opt.githubPath) {
+        githubPathRegistry.set(opt.fileId, opt.githubPath);
+      }
+    }
+    for (const ver of asset.versions ?? []) {
+      if (ver.fileId && ver.githubPath) {
+        githubPathRegistry.set(ver.fileId, ver.githubPath);
+      }
+    }
+  }
+  for (const item of state.unassigned) {
+    if (item.image?.fileId && item.image.githubPath) {
+      githubPathRegistry.set(item.image.fileId, item.image.githubPath);
+    }
+  }
+}
+
+export function getRegisteredGitHubPath(fileId: string): string | undefined {
+  return githubPathRegistry.get(fileId);
+}
+
+export async function getImageFile(fileId: string, githubPath?: string): Promise<Blob | null> {
+  const cached = await getCachedImageFile(fileId);
+  if (cached) return cached;
+
+  const resolvedPath = githubPath ?? githubPathRegistry.get(fileId);
+  if (!resolvedPath) return null;
+
+  const existingPromise = inflightFetches.get(fileId);
+  if (existingPromise) return existingPromise;
+
+  const fetchPromise = (async () => {
+    try {
+      const blob = await fetchGitHubImageBlob(resolvedPath);
+      if (blob) {
+        await saveImageFile(fileId, blob);
+      }
+      return blob;
+    } catch {
+      return null;
+    } finally {
+      inflightFetches.delete(fileId);
+    }
+  })();
+
+  inflightFetches.set(fileId, fetchPromise);
+  return fetchPromise;
+}
+
+export async function prefetchMissingGitHubImages(state: StudioState): Promise<void> {
+  registerGitHubPathsFromState(state);
+  const targets = new Map<string, string>();
+
+  for (const asset of state.assets) {
+    if (asset.image?.fileId && asset.image.githubPath) {
+      targets.set(asset.image.fileId, asset.image.githubPath);
+    }
+    for (const opt of asset.options ?? []) {
+      if (opt.fileId && opt.githubPath) {
+        targets.set(opt.fileId, opt.githubPath);
+      }
+    }
+  }
+  for (const item of state.unassigned) {
+    if (item.image?.fileId && item.image.githubPath) {
+      targets.set(item.image.fileId, item.image.githubPath);
+    }
+  }
+
+  for (const [fileId, repoPath] of targets.entries()) {
+    const cached = await getCachedImageFile(fileId);
+    if (!cached) {
+      await getImageFile(fileId, repoPath);
+    }
+  }
 }
 
 export async function deleteImageFile(fileId: string): Promise<void> {

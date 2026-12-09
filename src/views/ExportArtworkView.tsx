@@ -111,7 +111,7 @@ export function ExportArtworkView() {
   const handleDownloadSingle = async () => {
     const match = uploadedAssets.find((u) => u.asset.id === effectiveSingleId);
     if (!match || !match.asset.image) return;
-    const blob = await getImageFile(match.asset.image.fileId);
+    const blob = await getImageFile(match.asset.image.fileId, match.asset.image.githubPath);
     if (!blob) return;
     const filename = formatExportFilename(
       match.page.pageNumber,

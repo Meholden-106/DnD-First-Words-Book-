@@ -38,6 +38,126 @@ export function readImageDimensions(blob: Blob): Promise<{ width: number; height
   });
 }
 
+function loadImageElement(blob: Blob): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Could not decode image file.'));
+    };
+    img.src = url;
+  });
+}
+
+function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  mimeType: string,
+  quality: number
+): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), mimeType, quality);
+  });
+}
+
+export interface CompressedImageResult {
+  file: File;
+  width: number;
+  height: number;
+  mimeType: string;
+  ext: 'jpg' | 'webp';
+  sha256: string;
+}
+
+const MAX_LONG_SIDE = 2000;
+const MAX_UPLOAD_BYTES = 2 * 1024 * 1024 - 16 * 1024;
+
+export async function compressImageForGitHub(file: File): Promise<CompressedImageResult> {
+  const img = await loadImageElement(file);
+  const srcWidth = img.naturalWidth || img.width || 1;
+  const srcHeight = img.naturalHeight || img.height || 1;
+
+  const longSide = Math.max(srcWidth, srcHeight);
+  const baseScale = longSide > MAX_LONG_SIDE ? MAX_LONG_SIDE / longSide : 1;
+
+  const isJpegSource =
+    file.type === 'image/jpeg' ||
+    file.type === 'image/jpg' ||
+    /\.jpe?g$/i.test(file.name);
+  const preferredMime = isJpegSource ? 'image/jpeg' : 'image/webp';
+
+  const scaleSteps = [1, 0.85, 0.72];
+  const qualitySteps = [0.85, 0.78, 0.7, 0.62, 0.54];
+
+  let chosenBlob: Blob | null = null;
+  let chosenWidth = Math.max(1, Math.round(srcWidth * baseScale));
+  let chosenHeight = Math.max(1, Math.round(srcHeight * baseScale));
+  let chosenMime = preferredMime;
+
+  for (const extraScale of scaleSteps) {
+    const targetW = Math.max(1, Math.round(srcWidth * baseScale * extraScale));
+    const targetH = Math.max(1, Math.round(srcHeight * baseScale * extraScale));
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Browser canvas context unavailable for image compression.');
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    for (const q of qualitySteps) {
+      let blob = await canvasToBlob(canvas, preferredMime, q);
+      let actualMime = preferredMime;
+      if (!blob || (preferredMime === 'image/webp' && blob.type !== 'image/webp')) {
+        blob = await canvasToBlob(canvas, 'image/jpeg', q);
+        actualMime = 'image/jpeg';
+      }
+      if (!blob) continue;
+
+      chosenBlob = blob;
+      chosenWidth = targetW;
+      chosenHeight = targetH;
+      chosenMime = actualMime;
+
+      if (blob.size <= MAX_UPLOAD_BYTES) {
+        break;
+      }
+    }
+
+    if (chosenBlob && chosenBlob.size <= MAX_UPLOAD_BYTES) {
+      break;
+    }
+  }
+
+  if (!chosenBlob) {
+    throw new Error('Failed to compress image before upload.');
+  }
+
+  const ext: 'jpg' | 'webp' = chosenMime === 'image/webp' ? 'webp' : 'jpg';
+  const stem = file.name.replace(/\.[^.]+$/, '') || 'illustration';
+  const compressedFile = new File([chosenBlob], `${stem}.${ext}`, {
+    type: chosenMime,
+    lastModified: Date.now(),
+  });
+  const sha256 = await computeSha256(compressedFile);
+
+  return {
+    file: compressedFile,
+    width: chosenWidth,
+    height: chosenHeight,
+    mimeType: chosenMime,
+    ext,
+    sha256,
+  };
+}
+
 export function getExtensionFromFile(fileName: string, mimeType: string): string {
   const match = fileName.toLowerCase().match(/\.(png|jpe?g|webp)$/);
   if (match) {

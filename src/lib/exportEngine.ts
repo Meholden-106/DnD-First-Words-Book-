@@ -18,6 +18,7 @@ export interface ExportPreviewItem {
   asset: IllustrationAsset;
   page: BookPage;
   fileId: string;
+  githubPath?: string;
   folderPath: string;
   exportFilename: string;
   fileSize: number;
@@ -89,6 +90,7 @@ export function buildExportManifest(
       asset,
       page,
       fileId: img.fileId,
+      githubPath: img.githubPath,
       folderPath,
       exportFilename: reserveUniqueFilename(folderPath, baseFilename),
       fileSize: img.fileSize,
@@ -116,6 +118,7 @@ export function buildExportManifest(
           asset,
           page,
           fileId: opt.fileId,
+          githubPath: opt.githubPath,
           folderPath: optFolder,
           exportFilename: reserveUniqueFilename(optFolder, numberedBase),
           fileSize: opt.fileSize,
@@ -139,7 +142,7 @@ export async function downloadExportZip(
   let processed = 0;
 
   for (const item of manifest) {
-    const blob = await getImageFile(item.fileId);
+    const blob = await getImageFile(item.fileId, item.githubPath);
     if (blob) {
       zip.file(`${item.folderPath}/${item.exportFilename}`, blob, {
         binary: true,

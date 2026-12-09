@@ -192,7 +192,7 @@ export function UnassignedUploadsView({
   };
 
   const handleDownload = async (item: UnassignedUpload) => {
-    const blob = await getImageFile(item.image.fileId);
+    const blob = await getImageFile(item.image.fileId, item.image.githubPath);
     if (!blob) return;
     triggerBlobDownload(blob, item.image.fileName);
   };

@@ -32,8 +32,11 @@ function StudioShell() {
     state,
     loading,
     saveState,
+    githubConfigured,
+    githubRepo,
     lastError,
     clearError,
+    retryGitHubSave,
     pendingPrompt,
     resolvePendingPrompt,
   } = useStudio();
@@ -184,10 +187,12 @@ function StudioShell() {
         >
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1F2421]">
             <HardDrive className="w-3.5 h-3.5 text-[#A67C2E] shrink-0" />
-            <span>Local Browser Storage</span>
+            <span className="truncate">
+              {githubConfigured ? 'GitHub Repo + Cache' : 'GitHub Token Needed'}
+            </span>
           </div>
-          <p className="text-[11px] text-[#616763] leading-snug">
-            Firebase not configured · View setup guide
+          <p className="text-[11px] text-[#616763] leading-snug truncate">
+            {githubRepo} (main)
           </p>
         </button>
       </div>
@@ -293,21 +298,25 @@ function StudioShell() {
 
           {/* Autosave Indicator & Quick Export */}
           <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#616763]">
+            <div className="flex items-center gap-1.5 text-xs text-[#616763]">
               {saveState === 'saving' ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-[#A67C2E]" />
                   <span>Saving...</span>
                 </>
               ) : saveState === 'error' ? (
-                <>
-                  <AlertCircle className="w-3.5 h-3.5 text-[#9B2C2C]" />
-                  <span className="text-[#9B2C2C]">Save error</span>
-                </>
+                <button
+                  type="button"
+                  onClick={() => retryGitHubSave()}
+                  className="inline-flex items-center gap-1.5 text-[#9B2C2C] font-medium hover:underline cursor-pointer"
+                >
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>Save failed - retry</span>
+                </button>
               ) : (
                 <>
                   <Check className="w-3.5 h-3.5 text-[#1B3B2B]" />
-                  <span>Saved locally</span>
+                  <span>Saved to GitHub</span>
                 </>
               )}
             </div>

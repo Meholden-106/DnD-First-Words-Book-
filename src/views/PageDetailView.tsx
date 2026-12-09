@@ -1045,7 +1045,7 @@ function IllustrationCard({
   };
 
   const handleDownloadOption = async (opt: ImageOption, optIndex: number, isPrimary: boolean) => {
-    const blob = await getImageFile(opt.fileId);
+    const blob = await getImageFile(opt.fileId, opt.githubPath);
     if (!blob) {
       setUploadError('Original image file could not be read from storage.');
       return;

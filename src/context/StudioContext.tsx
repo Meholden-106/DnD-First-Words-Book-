@@ -1,13 +1,27 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { invalidateCachedImageUrl } from '../hooks/useStoredImageUrl';
 import {
+  deleteGitHubImage,
+  fetchGitHubStudioState,
+  getGitHubStatus,
+  saveGitHubStudioState,
+  uploadImageToGitHub,
+} from '../lib/githubApi';
+import {
+  compressImageForGitHub,
   computeSha256,
+  getExtensionFromFile,
   isValidImageFile,
   readImageDimensions,
 } from '../lib/imageUtils';
 import {
+  applyAnimalsMigration,
   deleteImageFile,
+  getRegisteredGitHubPath,
   loadStudioState,
+  normalizeStudioState,
+  prefetchMissingGitHubImages,
+  registerGitHubPathsFromState,
   resetStudioDatabase,
   saveImageFile,
   saveStudioState,
@@ -33,6 +47,7 @@ export interface PendingUploadPrompt {
   targetAssetName: string;
   duplicateMatches?: DuplicateMatch[];
   skipDuplicateCheck?: boolean;
+  skipCompression?: boolean;
 }
 
 interface UploadResult {
@@ -50,6 +65,7 @@ function toImageMetadata(option: ImageOption): ImageMetadata {
     height: option.height,
     sha256: option.sha256,
     uploadedAt: option.uploadedAt,
+    githubPath: option.githubPath,
   };
 }
 
@@ -75,8 +91,11 @@ interface StudioContextValue {
   state: StudioState | null;
   loading: boolean;
   saveState: SaveIndicatorState;
+  githubConfigured: boolean;
+  githubRepo: string;
   lastError: string | null;
   clearError: () => void;
+  retryGitHubSave: () => Promise<void>;
   pendingPrompt: PendingUploadPrompt | null;
   resolvePendingPrompt: (
     choice:
@@ -92,6 +111,7 @@ interface StudioContextValue {
     options?: {
       replaceMode?: 'archive' | 'discard' | 'add_option';
       skipDuplicateCheck?: boolean;
+      skipCompression?: boolean;
       onProgress?: (pct: number) => void;
     }
   ) => Promise<UploadResult>;
@@ -151,8 +171,12 @@ async function safeDeleteUnusedFileIds(
   const uniqueIds = Array.from(new Set(candidateFileIds.filter(Boolean)));
   for (const fileId of uniqueIds) {
     if (!isFileIdReferenced(nextState, fileId)) {
+      const githubPath = getRegisteredGitHubPath(fileId);
       invalidateCachedImageUrl(fileId);
       await deleteImageFile(fileId);
+      if (githubPath) {
+        deleteGitHubImage(githubPath).catch(() => undefined);
+      }
     }
   }
 }
@@ -161,65 +185,136 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StudioState | null>(null);
   const [loading, setLoading] = useState(true);
   const [saveState, setSaveState] = useState<SaveIndicatorState>('loading');
+  const [githubConfigured, setGithubConfigured] = useState(true);
+  const [githubRepo, setGithubRepo] = useState('Meholden-106/DnD-First-Words-Book-');
   const [lastError, setLastError] = useState<string | null>(null);
   const [pendingPrompt, setPendingPrompt] = useState<PendingUploadPrompt | null>(null);
 
   const stateRef = useRef<StudioState | null>(null);
+  const githubShaRef = useRef<string | null>(null);
   const saveTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
 
+  const commitStateToGitHub = useCallback(async (targetState: StudioState) => {
+    setSaveState('saving');
+    try {
+      const res = await saveGitHubStudioState(targetState, githubShaRef.current);
+      githubShaRef.current = res.sha;
+      setSaveState('saved');
+      setGithubConfigured(true);
+    } catch (err) {
+      setSaveState('error');
+      const msg = err instanceof Error ? err.message : 'Failed to save to GitHub.';
+      setLastError(msg);
+    }
+  }, []);
+
   useEffect(() => {
     let mounted = true;
-    loadStudioState()
-      .then((loaded) => {
+
+    async function bootstrap() {
+      const localCached = await loadStudioState();
+      registerGitHubPathsFromState(localCached);
+
+      try {
+        const status = await getGitHubStatus();
         if (!mounted) return;
-        setState(loaded);
-        stateRef.current = loaded;
-        setLoading(false);
-        setSaveState('saved');
-      })
-      .catch((err) => {
+        setGithubConfigured(status.configured);
+        setGithubRepo(status.repo);
+
+        if (!status.configured) {
+          setState(localCached);
+          stateRef.current = localCached;
+          setLoading(false);
+          setSaveState('error');
+          setLastError('GITHUB_TOKEN is not set on the server. Using local IndexedDB cache.');
+          return;
+        }
+
+        const remote = await fetchGitHubStudioState();
         if (!mounted) return;
-        setLastError(err instanceof Error ? err.message : 'Unable to load studio workspace.');
+
+        if (remote.exists && remote.state) {
+          const hydrated = normalizeStudioState(applyAnimalsMigration(remote.state));
+          registerGitHubPathsFromState(hydrated);
+          await saveStudioState(hydrated);
+          githubShaRef.current = remote.sha;
+          if (!mounted) return;
+          setState(hydrated);
+          stateRef.current = hydrated;
+          setLoading(false);
+          setSaveState('saved');
+          prefetchMissingGitHubImages(hydrated).catch(() => undefined);
+        } else {
+          // Initialize studio-state.json on GitHub with local/default catalog
+          setState(localCached);
+          stateRef.current = localCached;
+          setLoading(false);
+          await commitStateToGitHub(localCached);
+        }
+      } catch (err) {
+        if (!mounted) return;
+        setState(localCached);
+        stateRef.current = localCached;
         setLoading(false);
         setSaveState('error');
-      });
+        setLastError(
+          err instanceof Error ? err.message : 'Unable to reach GitHub repository.'
+        );
+      }
+    }
+
+    bootstrap().catch((err) => {
+      if (!mounted) return;
+      setLastError(err instanceof Error ? err.message : 'Unable to load studio workspace.');
+      setLoading(false);
+      setSaveState('error');
+    });
+
     return () => {
       mounted = false;
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     };
-  }, []);
+  }, [commitStateToGitHub]);
 
-  const persistState = useCallback((nextState: StudioState, immediate = false) => {
-    setState(nextState);
-    stateRef.current = nextState;
-    setSaveState('saving');
+  const persistState = useCallback(
+    (nextState: StudioState, immediate = false) => {
+      registerGitHubPathsFromState(nextState);
+      setState(nextState);
+      stateRef.current = nextState;
+      setSaveState('saving');
 
-    if (saveTimerRef.current) {
-      window.clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = null;
-    }
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
 
-    const doSave = () => {
-      saveStudioState(nextState)
-        .then(() => {
-          setSaveState('saved');
-        })
-        .catch((err) => {
-          setSaveState('error');
-          setLastError(err instanceof Error ? err.message : 'Failed to autosave changes.');
-        });
-    };
+      // Always update local IndexedDB cache immediately
+      saveStudioState(nextState).catch(() => undefined);
 
-    if (immediate) {
-      doSave();
-    } else {
-      saveTimerRef.current = window.setTimeout(doSave, 250);
-    }
-  }, []);
+      const doRemoteSave = () => {
+        const latest = stateRef.current ?? nextState;
+        commitStateToGitHub(latest).catch(() => undefined);
+      };
+
+      if (immediate) {
+        doRemoteSave();
+      } else {
+        saveTimerRef.current = window.setTimeout(doRemoteSave, 650);
+      }
+    },
+    [commitStateToGitHub]
+  );
+
+  const retryGitHubSave = useCallback(async () => {
+    const current = stateRef.current;
+    if (!current) return;
+    setLastError(null);
+    await commitStateToGitHub(current);
+  }, [commitStateToGitHub]);
 
   const clearError = useCallback(() => setLastError(null), []);
 
@@ -257,6 +352,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       options?: {
         replaceMode?: 'archive' | 'discard' | 'add_option';
         skipDuplicateCheck?: boolean;
+        skipCompression?: boolean;
         onProgress?: (pct: number) => void;
       }
     ): Promise<UploadResult> => {
@@ -275,7 +371,30 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
       options?.onProgress?.(15);
 
-      const sha256 = await computeSha256(file);
+      let uploadFile = file;
+      let width = 0;
+      let height = 0;
+      let sha256 = '';
+      let ext = 'webp';
+
+      if (options?.skipCompression) {
+        const [dims, hash] = await Promise.all([
+          readImageDimensions(file),
+          computeSha256(file),
+        ]);
+        uploadFile = file;
+        width = dims.width;
+        height = dims.height;
+        sha256 = hash;
+        ext = getExtensionFromFile(file.name, file.type);
+      } else {
+        const compressed = await compressImageForGitHub(file);
+        uploadFile = compressed.file;
+        width = compressed.width;
+        height = compressed.height;
+        sha256 = compressed.sha256;
+        ext = compressed.ext;
+      }
       options?.onProgress?.(40);
 
       if (!options?.skipDuplicateCheck) {
@@ -283,10 +402,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         if (dupes.length > 0) {
           setPendingPrompt({
             type: 'duplicate',
-            file,
+            file: uploadFile,
             targetAssetId: assetId,
             targetAssetName: targetAsset.name,
             duplicateMatches: dupes,
+            skipCompression: true,
           });
           return { status: 'needs_confirmation' };
         }
@@ -295,34 +415,53 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       if (targetAsset.image && !options?.replaceMode) {
         setPendingPrompt({
           type: 'replace',
-          file,
+          file: uploadFile,
           targetAssetId: assetId,
           targetAssetName: targetAsset.name,
           skipDuplicateCheck: true,
+          skipCompression: true,
         });
         return { status: 'needs_confirmation' };
       }
 
-      const dimensions = await readImageDimensions(file);
-      options?.onProgress?.(65);
+      options?.onProgress?.(60);
+
+      let githubUpload;
+      try {
+        githubUpload = await uploadImageToGitHub({
+          file: uploadFile,
+          pageId: targetAsset.pageId,
+          assetId: targetAsset.id,
+          assetName: targetAsset.name,
+          ext,
+        });
+      } catch (err) {
+        return {
+          status: 'error',
+          error: err instanceof Error ? err.message : 'Failed to upload image to GitHub.',
+        };
+      }
+
+      options?.onProgress?.(85);
 
       const fileId = `img_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      await saveImageFile(fileId, file);
-      options?.onProgress?.(90);
+      await saveImageFile(fileId, uploadFile);
+      options?.onProgress?.(95);
 
       const now = new Date().toISOString();
       const optionId = `opt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const newOption: ImageOption = {
         optionId,
         fileId,
-        fileName: file.name,
-        mimeType: file.type || 'image/png',
-        fileSize: file.size,
-        width: dimensions.width,
-        height: dimensions.height,
+        fileName: uploadFile.name,
+        mimeType: uploadFile.type || githubUpload.mimeType,
+        fileSize: uploadFile.size,
+        width,
+        height,
         sha256,
         uploadedAt: now,
         addedAt: now,
+        githubPath: githubUpload.repoPath,
       };
 
       const latestState = stateRef.current ?? current;
@@ -451,12 +590,27 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
-      const [sha256, dimensions] = await Promise.all([
-        computeSha256(file),
-        readImageDimensions(file),
-      ]);
+      const compressed = await compressImageForGitHub(file);
+      const assetId = `${pageId}-asset-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+      let githubUpload;
+      try {
+        githubUpload = await uploadImageToGitHub({
+          file: compressed.file,
+          pageId,
+          assetId,
+          assetName: trimmedName,
+          ext: compressed.ext,
+        });
+      } catch (err) {
+        return {
+          status: 'error',
+          error: err instanceof Error ? err.message : 'Failed to upload image to GitHub.',
+        };
+      }
+
       const fileId = `img_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      await saveImageFile(fileId, file);
+      await saveImageFile(fileId, compressed.file);
 
       const now = new Date().toISOString();
       const cleanedCrossRefs = Array.from(
@@ -470,19 +624,21 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       const allPageSet = new Set(targetPageIds.concat(cleanedCrossRefs));
       const newAssets: IllustrationAsset[] = [];
 
-      for (const targetPid of targetPageIds) {
+      for (let i = 0; i < targetPageIds.length; i += 1) {
+        const targetPid = targetPageIds[i];
         const existingOnPage = latestState.assets.filter((a) => a.pageId === targetPid);
         const maxOrder = existingOnPage.reduce((max, a) => Math.max(max, a.order), -1);
         const optionId = `opt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         const imageMeta: ImageMetadata = {
           fileId,
-          fileName: file.name,
-          mimeType: file.type || 'image/png',
-          fileSize: file.size,
-          width: dimensions.width,
-          height: dimensions.height,
-          sha256,
+          fileName: compressed.file.name,
+          mimeType: compressed.mimeType,
+          fileSize: compressed.file.size,
+          width: compressed.width,
+          height: compressed.height,
+          sha256: compressed.sha256,
           uploadedAt: now,
+          githubPath: githubUpload.repoPath,
         };
         const option: ImageOption = {
           ...imageMeta,
@@ -493,7 +649,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         const itemCrossRefs = Array.from(allPageSet).filter((pid) => pid !== targetPid);
 
         newAssets.push({
-          id: `${targetPid}-asset-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          id: i === 0 ? assetId : `${targetPid}-asset-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           pageId: targetPid,
           name: trimmedName,
           status: 'uploaded',
@@ -635,6 +791,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       if (choice === 'proceed_duplicate') {
         await uploadFileToAsset(prompt.targetAssetId, prompt.file, {
           skipDuplicateCheck: true,
+          skipCompression: prompt.skipCompression,
         });
         return;
       }
@@ -642,6 +799,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       if (choice === 'add_option') {
         await uploadFileToAsset(prompt.targetAssetId, prompt.file, {
           skipDuplicateCheck: true,
+          skipCompression: prompt.skipCompression,
           replaceMode: 'add_option',
         });
         return;
@@ -650,6 +808,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       if (choice === 'archive_replace') {
         await uploadFileToAsset(prompt.targetAssetId, prompt.file, {
           skipDuplicateCheck: true,
+          skipCompression: prompt.skipCompression,
           replaceMode: 'archive',
         });
         return;
@@ -658,6 +817,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       if (choice === 'discard_replace') {
         await uploadFileToAsset(prompt.targetAssetId, prompt.file, {
           skipDuplicateCheck: true,
+          skipCompression: prompt.skipCompression,
           replaceMode: 'discard',
         });
       }
@@ -680,25 +840,34 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
           continue;
         }
         try {
-          const [sha256, dimensions] = await Promise.all([
-            computeSha256(file),
-            readImageDimensions(file),
-          ]);
-          const fileId = `unassigned_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-          await saveImageFile(fileId, file);
+          const compressed = await compressImageForGitHub(file);
           const cleanTitle = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+          const unId = `un_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+          const githubUpload = await uploadImageToGitHub({
+            file: compressed.file,
+            pageId: 'unassigned',
+            assetId: unId,
+            assetName: cleanTitle || 'unassigned',
+            ext: compressed.ext,
+          });
+
+          const fileId = `unassigned_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+          await saveImageFile(fileId, compressed.file);
+
           newItems.push({
-            id: `un_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-            title: cleanTitle || file.name,
+            id: unId,
+            title: cleanTitle || compressed.file.name,
             image: {
               fileId,
-              fileName: file.name,
-              mimeType: file.type || 'image/png',
-              fileSize: file.size,
-              width: dimensions.width,
-              height: dimensions.height,
-              sha256,
+              fileName: compressed.file.name,
+              mimeType: compressed.mimeType,
+              fileSize: compressed.file.size,
+              width: compressed.width,
+              height: compressed.height,
+              sha256: compressed.sha256,
               uploadedAt: now,
+              githubPath: githubUpload.repoPath,
             },
             notes: '',
             createdAt: now,
@@ -1211,10 +1380,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       }
     }
     const fresh = await resetStudioDatabase();
+    registerGitHubPathsFromState(fresh);
     setState(fresh);
     stateRef.current = fresh;
-    setSaveState('saved');
-  }, []);
+    await commitStateToGitHub(fresh);
+  }, [commitStateToGitHub]);
 
   return (
     <StudioContext.Provider
@@ -1222,8 +1392,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         state,
         loading,
         saveState,
+        githubConfigured,
+        githubRepo,
         lastError,
         clearError,
+        retryGitHubSave,
         pendingPrompt,
         resolvePendingPrompt,
         uploadFileToAsset,

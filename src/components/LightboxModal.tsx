@@ -31,7 +31,7 @@ export function LightboxModal({ item, onClose }: LightboxModalProps) {
   if (!item) return null;
 
   const handleDownload = async () => {
-    const blob = await getImageFile(item.image.fileId);
+    const blob = await getImageFile(item.image.fileId, item.image.githubPath);
     if (!blob) return;
     triggerBlobDownload(blob, item.exportName || item.image.fileName);
   };
