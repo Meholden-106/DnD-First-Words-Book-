@@ -254,7 +254,7 @@ export function UnassignedUploadsView({
             Drop finished illustrations here or click to browse
           </p>
           <p className="mt-1 text-xs text-[#616763]">
-            Supports multi-file uploads in PNG, JPG, JPEG, or WEBP at full original resolution.
+            Supports PNG, JPG, JPEG, and WEBP. Originals stay untouched in local cache; GitHub copies compress under 1.8MB.
           </p>
         </div>
 

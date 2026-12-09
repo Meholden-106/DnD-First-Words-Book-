@@ -2,8 +2,13 @@ import { StudioState } from '../types/book';
 
 export interface GitHubRepoStatus {
   configured: boolean;
+  repoAccessible: boolean;
+  canWrite: boolean;
+  branchExists: boolean;
   repo: string;
   branch: string;
+  statusCode?: number;
+  error?: string;
 }
 
 export interface GitHubStateResponse {
@@ -109,4 +114,43 @@ export async function deleteGitHubImage(repoPath: string): Promise<void> {
   if (!res.ok && res.status !== 404) {
     throw new Error(await readErrorMessage(res, 'Failed to remove artwork from GitHub.'));
   }
+}
+
+export interface UnusedGitHubImageItem {
+  path: string;
+  size: number;
+  sha: string;
+}
+
+export interface UnusedGitHubImagesScanResult {
+  totalImagesInRepo: number;
+  referencedCount: number;
+  unusedFiles: UnusedGitHubImageItem[];
+}
+
+export async function scanUnusedGitHubImages(): Promise<UnusedGitHubImagesScanResult> {
+  const res = await fetch('/api/github-unused-images');
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, 'Failed to scan unused GitHub images.'));
+  }
+  return (await res.json()) as UnusedGitHubImagesScanResult;
+}
+
+export interface CleanupGitHubImagesResult {
+  deletedCount: number;
+  failed: Array<{ path: string; error: string }>;
+}
+
+export async function cleanupUnusedGitHubImages(
+  paths: string[]
+): Promise<CleanupGitHubImagesResult> {
+  const res = await fetch('/api/github-cleanup-images', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ paths }),
+  });
+  if (!res.ok) {
+    throw new Error(await readErrorMessage(res, 'Failed to delete unused GitHub images.'));
+  }
+  return (await res.json()) as CleanupGitHubImagesResult;
 }

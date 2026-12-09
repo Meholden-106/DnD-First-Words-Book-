@@ -16,7 +16,7 @@ const ALLOWED_EXTS = new Set(['png', 'jpg', 'jpeg', 'webp']);
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 4 * 1024 * 1024 },
+  limits: { fileSize: 6 * 1024 * 1024 },
 });
 
 function getGitHubToken(): string | null {
@@ -73,6 +73,23 @@ function mimeFromExt(ext: string): string {
   if (ext === 'png') return 'image/png';
   if (ext === 'webp') return 'image/webp';
   return 'image/jpeg';
+}
+
+function sniffImageMime(buf: Buffer, fallbackExt: string): string {
+  if (buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
+    return 'image/png';
+  }
+  if (
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  return mimeFromExt(fallbackExt);
 }
 
 function validateRepoImagePath(repoPath: string): boolean {
@@ -138,6 +155,8 @@ async function putGitHubFile({
 }): Promise<{ path: string; sha: string }> {
   const maxAttempts = 4;
 
+  let omitBranchForEmptyRepo = false;
+
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const sha =
       attempt === 0 && knownSha !== undefined
@@ -147,8 +166,10 @@ async function putGitHubFile({
     const payload: Record<string, string> = {
       message,
       content: contentBase64,
-      branch: GITHUB_BRANCH,
     };
+    if (!omitBranchForEmptyRepo) {
+      payload.branch = GITHUB_BRANCH;
+    }
     if (sha) {
       payload.sha = sha;
     }
@@ -173,6 +194,25 @@ async function putGitHubFile({
     }
 
     const errMsg = await parseGitHubError(res);
+
+    if (res.status === 404 && !sha && !omitBranchForEmptyRepo && attempt < maxAttempts - 1) {
+      try {
+        const branchesRes = await fetch(
+          `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/branches`,
+          { method: 'GET', headers: githubHeaders(token) }
+        );
+        if (branchesRes.ok) {
+          const branches = (await branchesRes.json()) as unknown[];
+          if (Array.isArray(branches) && branches.length === 0) {
+            omitBranchForEmptyRepo = true;
+            continue;
+          }
+        }
+      } catch {
+        // Fall through to standard error handling
+      }
+    }
+
     const isShaConflict =
       res.status === 409 ||
       (res.status === 422 && errMsg.toLowerCase().includes('sha'));
@@ -236,16 +276,200 @@ function enqueueStateWrite<T>(task: () => Promise<T>): Promise<T> {
   return next;
 }
 
+interface RepoImageEntry {
+  path: string;
+  size: number;
+  sha: string;
+}
+
+async function listRepoImages(token: string): Promise<RepoImageEntry[]> {
+  const branchRes = await fetch(
+    `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/branches/${encodeURIComponent(GITHUB_BRANCH)}`,
+    { method: 'GET', headers: githubHeaders(token) }
+  );
+  if (branchRes.status === 404) return [];
+  if (!branchRes.ok) {
+    throw new GitHubApiError(branchRes.status, await parseGitHubError(branchRes));
+  }
+  const branchData = (await branchRes.json()) as {
+    commit?: { commit?: { tree?: { sha?: string } }; sha?: string };
+  };
+  const treeSha = branchData.commit?.commit?.tree?.sha || branchData.commit?.sha;
+  if (!treeSha) return [];
+
+  const treeRes = await fetch(
+    `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees/${encodeURIComponent(treeSha)}?recursive=1`,
+    { method: 'GET', headers: githubHeaders(token) }
+  );
+  if (!treeRes.ok) {
+    throw new GitHubApiError(treeRes.status, await parseGitHubError(treeRes));
+  }
+  const treeData = (await treeRes.json()) as {
+    tree?: Array<{ path?: string; type?: string; size?: number; sha?: string }>;
+  };
+
+  return (treeData.tree ?? [])
+    .filter(
+      (item): item is { path: string; type: string; size?: number; sha?: string } =>
+        item.type === 'blob' && typeof item.path === 'string' && item.path.startsWith('images/')
+    )
+    .map((item) => ({
+      path: item.path,
+      size: typeof item.size === 'number' ? item.size : 0,
+      sha: item.sha ?? '',
+    }));
+}
+
+interface StateImageRef {
+  repoPath?: string;
+  githubPath?: string;
+}
+
+function collectReferencedRepoPaths(studioState: unknown): Set<string> {
+  const refs = new Set<string>();
+  if (!studioState || typeof studioState !== 'object') return refs;
+  const s = studioState as {
+    assets?: Array<{
+      image?: StateImageRef | null;
+      options?: StateImageRef[];
+      versions?: StateImageRef[];
+    }>;
+    unassigned?: Array<{ image?: StateImageRef | null }>;
+  };
+
+  const addRef = (img?: StateImageRef | null) => {
+    if (!img) return;
+    const p = (img.repoPath || img.githubPath || '').trim();
+    if (p) refs.add(p);
+  };
+
+  for (const asset of s.assets ?? []) {
+    addRef(asset.image);
+    for (const opt of asset.options ?? []) addRef(opt);
+    for (const ver of asset.versions ?? []) addRef(ver);
+  }
+  for (const item of s.unassigned ?? []) {
+    addRef(item.image);
+  }
+  return refs;
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '15mb' }));
 
-  app.get('/api/status', (_req: Request, res: Response) => {
-    res.json({
-      configured: Boolean(getGitHubToken()),
-      repo: `${GITHUB_OWNER}/${GITHUB_REPO}`,
-      branch: GITHUB_BRANCH,
-    });
+  app.get('/api/status', async (_req: Request, res: Response) => {
+    const token = getGitHubToken();
+    if (!token) {
+      res.json({
+        configured: false,
+        repoAccessible: false,
+        canWrite: false,
+        branchExists: false,
+        repo: `${GITHUB_OWNER}/${GITHUB_REPO}`,
+        branch: GITHUB_BRANCH,
+        error: 'GitHub token secret (DND) is not configured on the server.',
+      });
+      return;
+    }
+
+    try {
+      const repoRes = await fetch(
+        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}`,
+        {
+          method: 'GET',
+          headers: githubHeaders(token),
+        }
+      );
+
+      if (!repoRes.ok) {
+        const msg = await parseGitHubError(repoRes);
+        let hint = '';
+        if (repoRes.status === 404) {
+          const [userRes, reposRes] = await Promise.all([
+            fetch('https://api.github.com/user', { headers: githubHeaders(token) }),
+            fetch('https://api.github.com/user/repos?per_page=100&sort=updated', {
+              headers: githubHeaders(token),
+            }),
+          ]);
+          const login = userRes.ok
+            ? ((await userRes.json()) as { login?: string }).login
+            : null;
+          const accessibleRepos = reposRes.ok
+            ? ((await reposRes.json()) as Array<{ full_name?: string }>)
+                .map((r) => r.full_name)
+                .filter((n): n is string => Boolean(n))
+            : [];
+          const closeMatches = accessibleRepos.filter((n) =>
+            n.toLowerCase().includes('dnd') || n.toLowerCase().includes('word')
+          );
+          if (closeMatches.length > 0) {
+            hint = ` Accessible matching repos: ${closeMatches.join(', ')}.`;
+          } else if (login) {
+            hint = ` Token authenticated as ${login} with ${accessibleRepos.length} accessible repo(s).`;
+          }
+        }
+        res.json({
+          configured: true,
+          repoAccessible: false,
+          canWrite: false,
+          branchExists: false,
+          repo: `${GITHUB_OWNER}/${GITHUB_REPO}`,
+          branch: GITHUB_BRANCH,
+          statusCode: repoRes.status,
+          error:
+            repoRes.status === 401
+              ? 'GitHub token (DND) was rejected (401 Bad credentials).'
+              : repoRes.status === 404
+                ? `Repository ${GITHUB_OWNER}/${GITHUB_REPO} was not found or the DND token does not have access to it.${hint}`
+                : msg,
+        });
+        return;
+      }
+
+      const repoData = (await repoRes.json()) as {
+        default_branch?: string;
+        size?: number;
+        permissions?: { admin?: boolean; maintain?: boolean; push?: boolean };
+      };
+
+      const branchRes = await fetch(
+        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/branches/${encodeURIComponent(GITHUB_BRANCH)}`,
+        {
+          method: 'GET',
+          headers: githubHeaders(token),
+        }
+      );
+
+      const canWrite = repoData.permissions
+        ? Boolean(
+            repoData.permissions.push ||
+              repoData.permissions.maintain ||
+              repoData.permissions.admin
+          )
+        : true;
+
+      res.json({
+        configured: true,
+        repoAccessible: true,
+        canWrite,
+        branchExists: branchRes.status === 200,
+        defaultBranch: repoData.default_branch ?? GITHUB_BRANCH,
+        repoSize: repoData.size ?? 0,
+        repo: `${GITHUB_OWNER}/${GITHUB_REPO}`,
+        branch: GITHUB_BRANCH,
+      });
+    } catch (err) {
+      res.json({
+        configured: true,
+        repoAccessible: false,
+        canWrite: false,
+        branchExists: false,
+        repo: `${GITHUB_OWNER}/${GITHUB_REPO}`,
+        branch: GITHUB_BRANCH,
+        error: err instanceof Error ? err.message : 'Failed to reach GitHub API.',
+      });
+    }
   });
 
   app.get('/api/studio-state', async (_req: Request, res: Response) => {
@@ -329,10 +553,22 @@ async function startServer() {
   app.put('/api/studio-state', handleSaveStudioState);
   app.post('/api/studio-state', handleSaveStudioState);
 
-  app.post(
-    '/api/upload-image',
-    upload.single('file'),
-    async (req: Request, res: Response) => {
+  app.post('/api/upload-image', (req: Request, res: Response, next) => {
+    upload.single('file')(req, res, (err) => {
+      if (err) {
+        const message =
+          err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE'
+            ? 'Uploaded image exceeds the 6MB server limit.'
+            : err instanceof Error
+              ? err.message
+              : 'Failed to read uploaded file.';
+        const status = err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+        res.status(status).json({ error: message });
+        return;
+      }
+      next();
+    });
+  }, async (req: Request, res: Response) => {
       const token = getGitHubToken();
       if (!token) {
         res.status(503).json({
@@ -371,9 +607,10 @@ async function startServer() {
           return;
         }
 
-        if (fileBuffer.length > 2 * 1024 * 1024 + 64 * 1024) {
+        if (fileBuffer.length > 6 * 1024 * 1024) {
+          const label = originalName ? `"${originalName}"` : 'Compressed image';
           res.status(413).json({
-            error: 'Compressed image exceeds 2MB upload limit.',
+            error: `${label} exceeds the 6MB upload limit.`,
           });
           return;
         }
@@ -439,12 +676,128 @@ async function startServer() {
         return;
       }
       const ext = resolveExtension(repoPath.split('.').pop());
-      res.setHeader('Content-Type', mimeFromExt(ext));
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Content-Type', sniffImageMime(buf, ext));
+      res.setHeader('Cache-Control', 'no-cache');
       res.send(buf);
     } catch (err) {
       const status = err instanceof GitHubApiError ? err.status : 500;
       const message = err instanceof Error ? err.message : 'Failed to fetch image from GitHub.';
+      res.status(status >= 400 && status < 600 ? status : 500).json({ error: message });
+    }
+  });
+
+  app.get('/api/github-unused-images', async (_req: Request, res: Response) => {
+    const token = getGitHubToken();
+    if (!token) {
+      res.status(503).json({
+        error: 'GitHub token secret (DND) is not configured on the server.',
+      });
+      return;
+    }
+
+    try {
+      const [repoImages, rawStateBuf] = await Promise.all([
+        listRepoImages(token),
+        getGitHubRawFile(STUDIO_STATE_PATH, token),
+      ]);
+
+      let referenced = new Set<string>();
+      if (rawStateBuf) {
+        try {
+          referenced = collectReferencedRepoPaths(JSON.parse(rawStateBuf.toString('utf8')));
+        } catch {
+          res.status(500).json({
+            error: 'Could not parse studio-state.json on GitHub. Aborting unused image scan for safety.',
+          });
+          return;
+        }
+      }
+
+      const unusedFiles = repoImages
+        .filter((img) => !referenced.has(img.path))
+        .sort((a, b) => a.path.localeCompare(b.path));
+
+      res.json({
+        totalImagesInRepo: repoImages.length,
+        referencedCount: referenced.size,
+        unusedFiles,
+      });
+    } catch (err) {
+      const status = err instanceof GitHubApiError ? err.status : 500;
+      const message = err instanceof Error ? err.message : 'Failed to scan unused GitHub images.';
+      res.status(status >= 400 && status < 600 ? status : 500).json({ error: message });
+    }
+  });
+
+  app.post('/api/github-cleanup-images', async (req: Request, res: Response) => {
+    const token = getGitHubToken();
+    if (!token) {
+      res.status(503).json({
+        error: 'GitHub token secret (DND) is not configured on the server.',
+      });
+      return;
+    }
+
+    const rawPaths = (req.body as { paths?: unknown })?.paths;
+    if (!Array.isArray(rawPaths) || rawPaths.length === 0) {
+      res.status(400).json({ error: 'Provide at least one image path to delete.' });
+      return;
+    }
+
+    const requestedPaths = Array.from(
+      new Set(
+        rawPaths
+          .filter((p): p is string => typeof p === 'string')
+          .map((p) => p.trim())
+          .filter((p) => validateRepoImagePath(p))
+      )
+    );
+
+    if (requestedPaths.length === 0) {
+      res.status(400).json({ error: 'No valid image paths provided.' });
+      return;
+    }
+
+    try {
+      const rawStateBuf = await getGitHubRawFile(STUDIO_STATE_PATH, token);
+      let referenced = new Set<string>();
+      if (rawStateBuf) {
+        referenced = collectReferencedRepoPaths(JSON.parse(rawStateBuf.toString('utf8')));
+      }
+
+      let deletedCount = 0;
+      const failed: Array<{ path: string; error: string }> = [];
+
+      // Delete sequentially to prevent GitHub branch-head race conflicts
+      for (const repoPath of requestedPaths) {
+        if (referenced.has(repoPath)) {
+          failed.push({
+            path: repoPath,
+            error: 'Skipped because it is referenced in studio-state.json.',
+          });
+          continue;
+        }
+        try {
+          const result = await deleteGitHubFile({
+            repoPath,
+            message: `Clean up unused artwork ${repoPath}`,
+            token,
+          });
+          if (result.deleted) {
+            deletedCount += 1;
+          }
+        } catch (err) {
+          failed.push({
+            path: repoPath,
+            error: err instanceof Error ? err.message : 'Delete failed.',
+          });
+        }
+      }
+
+      res.json({ deletedCount, failed });
+    } catch (err) {
+      const status = err instanceof GitHubApiError ? err.status : 500;
+      const message = err instanceof Error ? err.message : 'Failed to clean up unused images.';
       res.status(status >= 400 && status < 600 ? status : 500).json({ error: message });
     }
   });

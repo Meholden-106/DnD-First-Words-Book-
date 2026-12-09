@@ -1,16 +1,24 @@
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   CloudOff,
   Copy,
   Database,
   HardDrive,
+  Loader2,
   RotateCcw,
   ShieldCheck,
+  Trash2,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ConfirmModal } from '../components/StudioModals';
 import { useStudio } from '../context/StudioContext';
+import {
+  cleanupUnusedGitHubImages,
+  scanUnusedGitHubImages,
+  UnusedGitHubImagesScanResult,
+} from '../lib/githubApi';
 import { formatBytes } from '../lib/imageUtils';
 import { getStorageEstimate } from '../lib/storageDb';
 import { ProjectStatus } from '../types/book';
@@ -20,8 +28,10 @@ const GITHUB_ENV_TEMPLATE = `DND="your_github_personal_access_token"`;
 export function SettingsView() {
   const {
     state,
+    saveState,
     githubConfigured,
     githubRepo,
+    githubStatusDetail,
     retryGitHubSave,
     updateProject,
     updatePage,
@@ -31,6 +41,14 @@ export function SettingsView() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'project' | 'pages' | 'storage'>('project');
+  const [scanningUnused, setScanningUnused] = useState(false);
+  const [deletingUnused, setDeletingUnused] = useState(false);
+  const [unusedScan, setUnusedScan] = useState<UnusedGitHubImagesScanResult | null>(null);
+  const [cleanupNotice, setCleanupNotice] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [confirmCleanupOpen, setConfirmCleanupOpen] = useState(false);
 
   useEffect(() => {
     getStorageEstimate().then(setStorageInfo);
@@ -52,6 +70,66 @@ export function SettingsView() {
       // Clipboard fallback ignored
     }
   };
+
+  const handleScanUnusedImages = async () => {
+    setScanningUnused(true);
+    setCleanupNotice(null);
+    setUnusedScan(null);
+    try {
+      if (saveState === 'saving') {
+        await retryGitHubSave();
+      }
+      const result = await scanUnusedGitHubImages();
+      setUnusedScan(result);
+    } catch (err) {
+      setCleanupNotice({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to scan unused GitHub images.',
+      });
+    } finally {
+      setScanningUnused(false);
+    }
+  };
+
+  const handleConfirmDeleteUnused = async () => {
+    if (!unusedScan || unusedScan.unusedFiles.length === 0) {
+      setConfirmCleanupOpen(false);
+      return;
+    }
+    setDeletingUnused(true);
+    setCleanupNotice(null);
+    try {
+      const result = await cleanupUnusedGitHubImages(
+        unusedScan.unusedFiles.map((item) => item.path)
+      );
+      setConfirmCleanupOpen(false);
+      setUnusedScan(null);
+      if (result.failed.length > 0) {
+        setCleanupNotice({
+          type: 'error',
+          text: `Deleted ${result.deletedCount} unused file(s), but ${result.failed.length} could not be removed (${result.failed[0].path}: ${result.failed[0].error}).`,
+        });
+      } else {
+        setCleanupNotice({
+          type: 'success',
+          text: `Deleted ${result.deletedCount} unused image file${result.deletedCount === 1 ? '' : 's'} from GitHub.`,
+        });
+      }
+    } catch (err) {
+      setConfirmCleanupOpen(false);
+      setCleanupNotice({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Failed to delete unused GitHub images.',
+      });
+    } finally {
+      setDeletingUnused(false);
+    }
+  };
+
+  const unusedTotalBytes = useMemo(
+    () => (unusedScan ? unusedScan.unusedFiles.reduce((sum, item) => sum + item.size, 0) : 0),
+    [unusedScan]
+  );
 
   return (
     <div className="space-y-6">
@@ -232,12 +310,15 @@ export function SettingsView() {
                   <h2 className="font-editorial text-lg font-semibold text-[#1F2421]">
                     {githubConfigured
                       ? `Connected to GitHub (${githubRepo})`
-                      : 'GitHub Secret (DND) Not Configured on Server'}
+                      : githubStatusDetail?.configured
+                        ? `GitHub Repository Access Issue (${githubRepo})`
+                        : 'GitHub Secret (DND) Not Configured on Server'}
                   </h2>
                   <p className="text-xs text-[#4F5551] leading-relaxed max-w-3xl">
                     {githubConfigured
-                      ? 'Uploaded artwork is resized (max 2000px long side, JPEG/WebP ~85% quality, under 2MB) and committed to images/<pageId>/<assetName>-<timestamp>.<ext> on branch main, alongside studio-state.json. IndexedDB acts as a fast local cache for instant previews and ZIP exports.'
-                      : 'Add DND as a server-side secret with Contents read/write permissions for Meholden-106/DnD-First-Words-Book-. Until configured, edits are cached locally in browser IndexedDB.'}
+                      ? 'Original artwork stays untouched in local IndexedDB cache for full-quality previews and ZIP exports. GitHub copies are resized (max 2000px long side, JPEG or transparent WebP, compressed under 1.8MB, up to 6MB server limit) and committed to images/<pageId>/<assetName>-<timestamp>.<ext> on branch main.'
+                      : githubStatusDetail?.error ||
+                        'Add DND as a server-side secret with Contents read/write permissions for Meholden-106/DnD-First-Words-Book-. Until resolved, original images and edits are safely saved locally in browser IndexedDB.'}
                   </p>
                 </div>
               </div>
@@ -264,6 +345,112 @@ export function SettingsView() {
             )}
           </section>
 
+          {/* Unused GitHub Images Cleanup */}
+          <section className="bg-white border border-[#E6E0D4] rounded-xl p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="font-editorial text-lg font-semibold text-[#1F2421]">
+                  Repository Image Cleanup
+                </h2>
+                <p className="text-xs text-[#4F5551] max-w-2xl leading-relaxed">
+                  Scan <code className="font-mono">images/</code> in your repository for orphaned or duplicate files not referenced by any asset in{' '}
+                  <code className="font-mono">studio-state.json</code>. Files are listed for review and deleted only after you confirm.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={!githubConfigured || scanningUnused || deletingUnused}
+                onClick={handleScanUnusedImages}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1B3B2B] bg-[#FAF8F4] border border-[#DFD8CA] hover:bg-[#EFEAE0] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg whitespace-nowrap shrink-0"
+              >
+                {scanningUnused ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="w-3.5 h-3.5" />
+                )}
+                {scanningUnused ? 'Scanning images/...' : 'Clean up unused GitHub images'}
+              </button>
+            </div>
+
+            {cleanupNotice && (
+              <div
+                className={`p-3 rounded-lg border text-xs flex items-start gap-2 ${
+                  cleanupNotice.type === 'success'
+                    ? 'bg-[#EEF6F0] border-[#C8DFCE] text-[#1B3B2B]'
+                    : 'bg-[#FDF2F2] border-[#F3C6C6] text-[#9B2C2C]'
+                }`}
+              >
+                {cleanupNotice.type === 'success' ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                )}
+                <span>{cleanupNotice.text}</span>
+              </div>
+            )}
+
+            {unusedScan && unusedScan.unusedFiles.length === 0 && (
+              <div className="p-3.5 bg-[#FAF8F4] border border-[#E6E0D4] rounded-lg text-xs text-[#3F4541]">
+                No unused files found. All{' '}
+                <span className="font-semibold text-[#1B3B2B]">
+                  {unusedScan.totalImagesInRepo}
+                </span>{' '}
+                file{unusedScan.totalImagesInRepo === 1 ? '' : 's'} in{' '}
+                <code className="font-mono">images/</code> are referenced by{' '}
+                <code className="font-mono">studio-state.json</code>.
+              </div>
+            )}
+
+            {unusedScan && unusedScan.unusedFiles.length > 0 && (
+              <div className="border border-[#DFD8CA] rounded-lg overflow-hidden">
+                <div className="px-4 py-3 bg-[#FAF8F4] border-b border-[#E6E0D4] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="text-xs text-[#1F2421]">
+                    Found{' '}
+                    <span className="font-semibold text-[#9B2C2C]">
+                      {unusedScan.unusedFiles.length} unused file
+                      {unusedScan.unusedFiles.length === 1 ? '' : 's'}
+                    </span>{' '}
+                    ({formatBytes(unusedTotalBytes)}) out of {unusedScan.totalImagesInRepo} in{' '}
+                    <code className="font-mono">images/</code>.
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={deletingUnused}
+                      onClick={() => setUnusedScan(null)}
+                      className="px-3 py-1.5 text-xs font-medium text-[#4F5551] bg-white border border-[#DFD8CA] hover:bg-[#EFEAE0] rounded-lg"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deletingUnused}
+                      onClick={() => setConfirmCleanupOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#9B2C2C] hover:bg-[#7D2222] disabled:opacity-50 rounded-lg"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete {unusedScan.unusedFiles.length} Unused File
+                      {unusedScan.unusedFiles.length === 1 ? '' : 's'}
+                    </button>
+                  </div>
+                </div>
+                <ul className="max-h-64 overflow-y-auto divide-y divide-[#EFEAE0] bg-white">
+                  {unusedScan.unusedFiles.map((item) => (
+                    <li
+                      key={item.path}
+                      className="px-4 py-2 flex items-center justify-between gap-4 text-xs"
+                    >
+                      <span className="font-mono text-[#1F2421] truncate">{item.path}</span>
+                      <span className="font-mono text-[#616763] tabular-nums shrink-0">
+                        {formatBytes(item.size)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+
           {/* GitHub Setup Reference */}
           <section className="bg-white border border-[#E6E0D4] rounded-xl p-6 space-y-5">
             <div className="flex items-center gap-2">
@@ -275,9 +462,10 @@ export function SettingsView() {
 
             <ol className="list-decimal list-inside space-y-2 text-xs text-[#3F4541] leading-relaxed">
               <li>
-                Create a GitHub Personal Access Token (fine-grained or classic) with{' '}
-                <strong>Contents: Read &amp; Write</strong> access to{' '}
-                <code className="font-mono">Meholden-106/DnD-First-Words-Book-</code>.
+                Create a GitHub Personal Access Token (fine-grained or classic). Under{' '}
+                <strong>Repository access</strong>, select{' '}
+                <code className="font-mono">Meholden-106/DnD-First-Words-Book-</code> and grant{' '}
+                <strong>Contents: Read &amp; Write</strong> permission.
               </li>
               <li>
                 Add <code className="font-mono">DND</code> (or <code className="font-mono">GITHUB_TOKEN</code>) in the server environment or AI Studio Secrets panel. It is read exclusively by the Express server and is never exposed to the browser.
@@ -325,6 +513,26 @@ export function SettingsView() {
           await resetAllToDefaults();
           setConfirmResetOpen(false);
         }}
+      />
+
+      <ConfirmModal
+        open={confirmCleanupOpen}
+        title="Delete Unused GitHub Images"
+        message={
+          unusedScan
+            ? `Permanently delete ${unusedScan.unusedFiles.length} unused file${unusedScan.unusedFiles.length === 1 ? '' : 's'} (${formatBytes(unusedTotalBytes)}) from images/ in ${githubRepo}? None of these paths are referenced by studio-state.json.`
+            : ''
+        }
+        confirmLabel={
+          deletingUnused
+            ? 'Deleting...'
+            : `Delete ${unusedScan?.unusedFiles.length ?? 0} File${unusedScan?.unusedFiles.length === 1 ? '' : 's'}`
+        }
+        destructive
+        onCancel={() => {
+          if (!deletingUnused) setConfirmCleanupOpen(false);
+        }}
+        onConfirm={handleConfirmDeleteUnused}
       />
     </div>
   );

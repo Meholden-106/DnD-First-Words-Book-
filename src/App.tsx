@@ -188,7 +188,7 @@ function StudioShell() {
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1F2421]">
             <HardDrive className="w-3.5 h-3.5 text-[#A67C2E] shrink-0" />
             <span className="truncate">
-              {githubConfigured ? 'GitHub Repo + Cache' : 'GitHub Token Needed'}
+              {githubConfigured ? 'GitHub Repo + Cache' : 'Local Cache (Sync Issue)'}
             </span>
           </div>
           <p className="text-[11px] text-[#616763] leading-snug truncate">

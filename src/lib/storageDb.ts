@@ -1,5 +1,5 @@
 import { ANIMALS_FANTASY_CREATURES, createInitialStudioState } from '../data/defaultBook';
-import { ImageOption, IllustrationAsset, StudioState } from '../types/book';
+import { ImageMetadata, ImageOption, IllustrationAsset, StudioState } from '../types/book';
 import { fetchGitHubImageBlob } from './githubApi';
 
 const DB_NAME = 'ffw_book_planner_db';
@@ -32,17 +32,41 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
+function normalizeImageMeta(meta: ImageMetadata): ImageMetadata {
+  const repoPath = meta.repoPath || meta.githubPath;
+  return {
+    ...meta,
+    repoPath,
+    githubPath: repoPath,
+    unsynced: repoPath ? Boolean(meta.unsynced) : true,
+  };
+}
+
 function normalizeAssetOptions(asset: IllustrationAsset): IllustrationAsset {
   if (Array.isArray(asset.options)) {
-    return asset;
+    const normalizedOptions = asset.options.map((opt) => ({
+      ...opt,
+      ...normalizeImageMeta(opt),
+    }));
+    const normalizedImage = asset.image ? normalizeImageMeta(asset.image) : null;
+    const normalizedVersions = Array.isArray(asset.versions)
+      ? asset.versions.map((ver) => ({ ...ver, ...normalizeImageMeta(ver) }))
+      : [];
+    return {
+      ...asset,
+      image: normalizedImage,
+      options: normalizedOptions,
+      versions: normalizedVersions,
+    };
   }
   const options: ImageOption[] = [];
   let selectedOptionId: string | null = null;
 
   if (asset.image) {
+    const normalizedPrimary = normalizeImageMeta(asset.image);
     const primaryOptionId = `opt_${asset.image.fileId}`;
     options.push({
-      ...asset.image,
+      ...normalizedPrimary,
       optionId: primaryOptionId,
       addedAt: asset.image.uploadedAt,
     });
@@ -51,15 +75,9 @@ function normalizeAssetOptions(asset: IllustrationAsset): IllustrationAsset {
 
   if (Array.isArray(asset.versions)) {
     for (const ver of asset.versions) {
+      const normalizedVer = normalizeImageMeta(ver);
       options.push({
-        fileId: ver.fileId,
-        fileName: ver.fileName,
-        mimeType: ver.mimeType,
-        fileSize: ver.fileSize,
-        width: ver.width,
-        height: ver.height,
-        sha256: ver.sha256,
-        uploadedAt: ver.uploadedAt,
+        ...normalizedVer,
         optionId: ver.versionId,
         addedAt: ver.archivedAt,
       });
@@ -68,6 +86,7 @@ function normalizeAssetOptions(asset: IllustrationAsset): IllustrationAsset {
 
   return {
     ...asset,
+    image: asset.image ? normalizeImageMeta(asset.image) : null,
     options,
     selectedOptionId,
     versions: [],
@@ -78,6 +97,10 @@ export function normalizeStudioState(state: StudioState): StudioState {
   return {
     ...state,
     assets: state.assets.map(normalizeAssetOptions),
+    unassigned: (state.unassigned ?? []).map((item) => ({
+      ...item,
+      image: normalizeImageMeta(item.image),
+    })),
   };
 }
 
@@ -216,23 +239,27 @@ const githubPathRegistry = new Map<string, string>();
 
 export function registerGitHubPathsFromState(state: StudioState): void {
   for (const asset of state.assets) {
-    if (asset.image?.fileId && asset.image.githubPath) {
-      githubPathRegistry.set(asset.image.fileId, asset.image.githubPath);
+    const primaryPath = asset.image?.repoPath || asset.image?.githubPath;
+    if (asset.image?.fileId && primaryPath) {
+      githubPathRegistry.set(asset.image.fileId, primaryPath);
     }
     for (const opt of asset.options ?? []) {
-      if (opt.fileId && opt.githubPath) {
-        githubPathRegistry.set(opt.fileId, opt.githubPath);
+      const optPath = opt.repoPath || opt.githubPath;
+      if (opt.fileId && optPath) {
+        githubPathRegistry.set(opt.fileId, optPath);
       }
     }
     for (const ver of asset.versions ?? []) {
-      if (ver.fileId && ver.githubPath) {
-        githubPathRegistry.set(ver.fileId, ver.githubPath);
+      const verPath = ver.repoPath || ver.githubPath;
+      if (ver.fileId && verPath) {
+        githubPathRegistry.set(ver.fileId, verPath);
       }
     }
   }
   for (const item of state.unassigned) {
-    if (item.image?.fileId && item.image.githubPath) {
-      githubPathRegistry.set(item.image.fileId, item.image.githubPath);
+    const itemPath = item.image?.repoPath || item.image?.githubPath;
+    if (item.image?.fileId && itemPath) {
+      githubPathRegistry.set(item.image.fileId, itemPath);
     }
   }
 }

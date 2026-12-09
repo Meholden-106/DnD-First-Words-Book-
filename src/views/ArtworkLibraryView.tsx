@@ -46,6 +46,7 @@ export function ArtworkLibraryView({
   const [statusFilter, setStatusFilter] = useState<'all' | 'uploaded' | 'approved'>('all');
   const [viewMode, setViewMode] = useState<'primary' | 'all_options'>('primary');
   const [addOptionTargetId, setAddOptionTargetId] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{
     assetId: string;
     optionId: string;
@@ -201,14 +202,33 @@ export function ArtworkLibraryView({
         onChange={async (e) => {
           const files = e.target.files ? Array.from(e.target.files) : [];
           if (files.length > 0 && addOptionTargetId) {
+            setUploadError(null);
             for (const file of files) {
-              await uploadFileToAsset(addOptionTargetId, file, { replaceMode: 'add_option' });
+              const res = await uploadFileToAsset(addOptionTargetId, file, {
+                replaceMode: 'add_option',
+              });
+              if (res.status === 'error' && res.error) {
+                setUploadError(res.error);
+              }
             }
           }
           setAddOptionTargetId(null);
           e.target.value = '';
         }}
       />
+
+      {uploadError && (
+        <div className="px-4 py-2.5 bg-[#FDF2F2] border border-[#F3C6C6] rounded-xl flex items-center justify-between gap-3 text-xs text-[#9B2C2C]">
+          <span>{uploadError}</span>
+          <button
+            type="button"
+            onClick={() => setUploadError(null)}
+            className="font-semibold underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Header */}
       <section className="bg-white border border-[#E6E0D4] rounded-xl p-6 space-y-5">

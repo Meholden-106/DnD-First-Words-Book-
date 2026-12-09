@@ -254,29 +254,43 @@ export function PageDetailView({
         prev.map((f) => (f.id === item.id ? { ...f, status: 'uploading', error: undefined } : f))
       );
 
-      const res =
-        item.targetAssetId === CREATE_NEW_TARGET
-          ? await createAssetWithFileOnPage({
-              pageId: page.id,
-              name: item.newItemName.trim(),
-              file: item.file,
-              crossReferencePageIds: item.crossRefPageIds,
-              alsoAddOnCrossRefPages: item.alsoAddOnCrossRefPages,
-            })
-          : await uploadFileToAsset(item.targetAssetId, item.file, {
-              replaceMode: item.replaceMode,
-              skipDuplicateCheck: true,
-            });
+      try {
+        const res =
+          item.targetAssetId === CREATE_NEW_TARGET
+            ? await createAssetWithFileOnPage({
+                pageId: page.id,
+                name: item.newItemName.trim(),
+                file: item.file,
+                crossReferencePageIds: item.crossRefPageIds,
+                alsoAddOnCrossRefPages: item.alsoAddOnCrossRefPages,
+              })
+            : await uploadFileToAsset(item.targetAssetId, item.file, {
+                replaceMode: item.replaceMode,
+                skipDuplicateCheck: true,
+              });
 
-      if (res.status === 'uploaded') {
-        setBatchFiles((prev) =>
-          prev.map((f) => (f.id === item.id ? { ...f, status: 'done' } : f))
-        );
-      } else {
+        if (res.status === 'uploaded') {
+          setBatchFiles((prev) =>
+            prev.map((f) => (f.id === item.id ? { ...f, status: 'done' } : f))
+          );
+        } else {
+          setBatchFiles((prev) =>
+            prev.map((f) =>
+              f.id === item.id
+                ? { ...f, status: 'error', error: res.error || 'Upload failed' }
+                : f
+            )
+          );
+        }
+      } catch (err) {
         setBatchFiles((prev) =>
           prev.map((f) =>
             f.id === item.id
-              ? { ...f, status: 'error', error: res.error || 'Upload failed' }
+              ? {
+                  ...f,
+                  status: 'error',
+                  error: err instanceof Error ? err.message : 'Upload failed',
+                }
               : f
           )
         );
@@ -524,7 +538,7 @@ export function PageDetailView({
                   Drag &amp; drop multiple finished illustrations here to batch-assign them to checklist items
                 </p>
                 <p className="text-xs text-[#616763]">
-                  Accepts PNG, JPG, JPEG, and WEBP at original resolution without compression.
+                  Originals stay untouched in local cache; GitHub copies resize up to 2000px and compress under 1.8MB.
                 </p>
               </div>
             </div>

@@ -38,9 +38,9 @@ export function readImageDimensions(blob: Blob): Promise<{ width: number; height
   });
 }
 
-function loadImageElement(blob: Blob): Promise<HTMLImageElement> {
+function loadImageElement(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       URL.revokeObjectURL(url);
@@ -48,7 +48,11 @@ function loadImageElement(blob: Blob): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Could not decode image file.'));
+      reject(
+        new Error(
+          `Could not decode "${file.name}". Please ensure it is a valid PNG, JPG, or WEBP image.`
+        )
+      );
     };
     img.src = url;
   });
@@ -64,6 +68,25 @@ function canvasToBlob(
   });
 }
 
+function canvasHasTransparency(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number
+): boolean {
+  try {
+    const { data } = ctx.getImageData(0, 0, width, height);
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] < 252) {
+        return true;
+      }
+    }
+  } catch {
+    // If pixel inspection fails, keep WebP for safety
+    return true;
+  }
+  return false;
+}
+
 export interface CompressedImageResult {
   file: File;
   width: number;
@@ -74,51 +97,84 @@ export interface CompressedImageResult {
 }
 
 const MAX_LONG_SIDE = 2000;
-const MAX_UPLOAD_BYTES = 2 * 1024 * 1024 - 16 * 1024;
+const TARGET_UPLOAD_BYTES = Math.floor(1.8 * 1024 * 1024);
+const MAX_SERVER_UPLOAD_BYTES = 6 * 1024 * 1024;
+const MIN_LONG_SIDE = 240;
 
 export async function compressImageForGitHub(file: File): Promise<CompressedImageResult> {
   const img = await loadImageElement(file);
   const srcWidth = img.naturalWidth || img.width || 1;
   const srcHeight = img.naturalHeight || img.height || 1;
-
-  const longSide = Math.max(srcWidth, srcHeight);
-  const baseScale = longSide > MAX_LONG_SIDE ? MAX_LONG_SIDE / longSide : 1;
+  const srcLongSide = Math.max(srcWidth, srcHeight);
 
   const isJpegSource =
     file.type === 'image/jpeg' ||
     file.type === 'image/jpg' ||
     /\.jpe?g$/i.test(file.name);
-  const preferredMime = isJpegSource ? 'image/jpeg' : 'image/webp';
 
-  const scaleSteps = [1, 0.85, 0.72];
-  const qualitySteps = [0.85, 0.78, 0.7, 0.62, 0.54];
+  let currentLongSide = Math.min(MAX_LONG_SIDE, srcLongSide);
+  let preferredMime: 'image/jpeg' | 'image/webp' | null = isJpegSource ? 'image/jpeg' : null;
 
   let chosenBlob: Blob | null = null;
-  let chosenWidth = Math.max(1, Math.round(srcWidth * baseScale));
-  let chosenHeight = Math.max(1, Math.round(srcHeight * baseScale));
-  let chosenMime = preferredMime;
+  let chosenWidth = Math.max(1, Math.round((srcWidth * currentLongSide) / srcLongSide));
+  let chosenHeight = Math.max(1, Math.round((srcHeight * currentLongSide) / srcLongSide));
+  let chosenMime: 'image/jpeg' | 'image/webp' = 'image/jpeg';
 
-  for (const extraScale of scaleSteps) {
-    const targetW = Math.max(1, Math.round(srcWidth * baseScale * extraScale));
-    const targetH = Math.max(1, Math.round(srcHeight * baseScale * extraScale));
+  for (let dimPass = 0; dimPass < 10; dimPass += 1) {
+    const scale = currentLongSide / srcLongSide;
+    const targetW = Math.max(1, Math.round(srcWidth * scale));
+    const targetH = Math.max(1, Math.round(srcHeight * scale));
+
     const canvas = document.createElement('canvas');
     canvas.width = targetW;
     canvas.height = targetH;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      throw new Error('Browser canvas context unavailable for image compression.');
+      throw new Error(
+        `Could not compress "${file.name}" because browser canvas is unavailable.`
+      );
     }
+
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, 0, 0, targetW, targetH);
 
-    for (const q of qualitySteps) {
+    if (preferredMime === null) {
+      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      const needsAlpha = canvasHasTransparency(ctx, targetW, targetH);
+      preferredMime = needsAlpha ? 'image/webp' : 'image/jpeg';
+    }
+
+    if (preferredMime === 'image/jpeg') {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+    } else if (dimPass > 0) {
+      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+    }
+
+    // Start at quality 0.85 and lower by 0.07 each pass down to 0.50
+    for (let qStep = 0; qStep < 6; qStep += 1) {
+      const q = Math.max(0.5, Number((0.85 - qStep * 0.07).toFixed(2)));
       let blob = await canvasToBlob(canvas, preferredMime, q);
-      let actualMime = preferredMime;
+      let actualMime: 'image/jpeg' | 'image/webp' = preferredMime;
+
       if (!blob || (preferredMime === 'image/webp' && blob.type !== 'image/webp')) {
-        blob = await canvasToBlob(canvas, 'image/jpeg', q);
-        actualMime = 'image/jpeg';
+        // Browser fallback if WebP canvas encoding is unavailable
+        const fallbackCanvas = document.createElement('canvas');
+        fallbackCanvas.width = targetW;
+        fallbackCanvas.height = targetH;
+        const fctx = fallbackCanvas.getContext('2d');
+        if (fctx) {
+          fctx.fillStyle = '#FFFFFF';
+          fctx.fillRect(0, 0, targetW, targetH);
+          fctx.drawImage(img, 0, 0, targetW, targetH);
+          blob = await canvasToBlob(fallbackCanvas, 'image/jpeg', q);
+          actualMime = 'image/jpeg';
+        }
       }
+
       if (!blob) continue;
 
       chosenBlob = blob;
@@ -126,18 +182,30 @@ export async function compressImageForGitHub(file: File): Promise<CompressedImag
       chosenHeight = targetH;
       chosenMime = actualMime;
 
-      if (blob.size <= MAX_UPLOAD_BYTES) {
+      if (blob.size < TARGET_UPLOAD_BYTES) {
         break;
       }
     }
 
-    if (chosenBlob && chosenBlob.size <= MAX_UPLOAD_BYTES) {
+    if (chosenBlob && chosenBlob.size < TARGET_UPLOAD_BYTES) {
       break;
     }
+
+    const nextLongSide = Math.round(currentLongSide * 0.85);
+    if (nextLongSide < MIN_LONG_SIDE || nextLongSide >= currentLongSide) {
+      break;
+    }
+    currentLongSide = nextLongSide;
   }
 
   if (!chosenBlob) {
-    throw new Error('Failed to compress image before upload.');
+    throw new Error(`"${file.name}" could not be encoded for upload.`);
+  }
+
+  if (chosenBlob.size > MAX_SERVER_UPLOAD_BYTES) {
+    throw new Error(
+      `"${file.name}" could not be compressed under 6MB (final size ${formatBytes(chosenBlob.size)}). Try saving a smaller copy before uploading.`
+    );
   }
 
   const ext: 'jpg' | 'webp' = chosenMime === 'image/webp' ? 'webp' : 'jpg';

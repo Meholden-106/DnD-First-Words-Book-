@@ -11,7 +11,9 @@ export interface ImageMetadata {
   height: number;
   sha256: string;
   uploadedAt: string;
+  repoPath?: string;
   githubPath?: string;
+  unsynced?: boolean;
 }
 
 export interface ImageOption extends ImageMetadata {
