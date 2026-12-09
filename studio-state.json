@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:33:28.205Z"
+    "updatedAt": "2026-12-09T16:33:32.206Z"
   },
   "pages": [
     {
@@ -600,7 +600,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:33:28.205Z",
+      "updatedAt": "2026-12-09T16:33:32.206Z",
       "options": [
         {
           "optionId": "opt_1796834008205_zdqys",
@@ -615,6 +615,21 @@
           "addedAt": "2026-12-09T16:33:28.205Z",
           "repoPath": "images/page-04/horse-1796834006322.jpg",
           "githubPath": "images/page-04/horse-1796834006322.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834012206_iom2q",
+          "fileId": "img_1796834008284_z3djp0h",
+          "fileName": "mehholden_horse_emotional_simple_childrens_illustration_--ar__cc02988f-92d6-4b0c-baf9-c8c1bb8e9992_0.png",
+          "mimeType": "image/png",
+          "fileSize": 2452961,
+          "width": 1456,
+          "height": 816,
+          "sha256": "923511561078ac9846a8bb2d36d6efcd39a95d7c17b9f8d5abc47c17e4abb035",
+          "uploadedAt": "2026-12-09T16:33:32.206Z",
+          "addedAt": "2026-12-09T16:33:32.206Z",
+          "repoPath": "images/page-04/horse-1796834009133.jpg",
+          "githubPath": "images/page-04/horse-1796834009133.jpg",
           "unsynced": false
         }
       ],
