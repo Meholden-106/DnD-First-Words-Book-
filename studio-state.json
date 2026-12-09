@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:06:39.773Z"
+    "updatedAt": "2026-12-09T16:33:28.205Z"
   },
   "pages": [
     {
@@ -581,16 +581,44 @@
       "id": "page-04-asset-1-iui6f",
       "pageId": "page-04",
       "name": "Horse",
-      "status": "not_started",
+      "status": "uploaded",
       "completed": false,
       "notes": "",
       "prompt": "",
       "order": 0,
-      "image": null,
+      "image": {
+        "fileId": "img_1796834005417_yxhgbch",
+        "fileName": "mehholden_horse_emotional_simple_childrens_illustration_--ar__cc02988f-92d6-4b0c-baf9-c8c1bb8e9992_3.png",
+        "mimeType": "image/png",
+        "fileSize": 2445468,
+        "width": 1456,
+        "height": 816,
+        "sha256": "96e418d9cec190d028458283dc340abef68b83fb3652a9019098e53b5f0cd092",
+        "uploadedAt": "2026-12-09T16:33:28.205Z",
+        "repoPath": "images/page-04/horse-1796834006322.jpg",
+        "githubPath": "images/page-04/horse-1796834006322.jpg",
+        "unsynced": false
+      },
       "versions": [],
-      "updatedAt": "2026-12-09T11:34:57.889Z",
-      "options": [],
-      "selectedOptionId": null
+      "updatedAt": "2026-12-09T16:33:28.205Z",
+      "options": [
+        {
+          "optionId": "opt_1796834008205_zdqys",
+          "fileId": "img_1796834005417_yxhgbch",
+          "fileName": "mehholden_horse_emotional_simple_childrens_illustration_--ar__cc02988f-92d6-4b0c-baf9-c8c1bb8e9992_3.png",
+          "mimeType": "image/png",
+          "fileSize": 2445468,
+          "width": 1456,
+          "height": 816,
+          "sha256": "96e418d9cec190d028458283dc340abef68b83fb3652a9019098e53b5f0cd092",
+          "uploadedAt": "2026-12-09T16:33:28.205Z",
+          "addedAt": "2026-12-09T16:33:28.205Z",
+          "repoPath": "images/page-04/horse-1796834006322.jpg",
+          "githubPath": "images/page-04/horse-1796834006322.jpg",
+          "unsynced": false
+        }
+      ],
+      "selectedOptionId": "opt_1796834008205_zdqys"
     },
     {
       "id": "page-04-asset-2-w14kj",
