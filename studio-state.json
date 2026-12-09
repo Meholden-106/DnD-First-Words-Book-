@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:41:39.746Z"
+    "updatedAt": "2026-12-09T16:41:56.721Z"
   },
   "pages": [
     {
@@ -4383,16 +4383,44 @@
       "id": "page-04-asset-1796816669559-jtpq0",
       "pageId": "page-04",
       "name": "Wyvern",
-      "status": "not_started",
+      "status": "uploaded",
       "completed": false,
       "notes": "A fierce dragon-like beast with two legs, wings and a barbed tail.",
       "prompt": "",
       "order": 15,
-      "image": null,
+      "image": {
+        "fileId": "img_1796834514027_b9ssc2u",
+        "fileName": "mehholden_Wyvern_dragon_with_no_front_arms_very_simple_childr_11d2cdea-d37a-4a5e-8061-51c97a0d1a1f_3.png",
+        "mimeType": "image/png",
+        "fileSize": 2228007,
+        "width": 1456,
+        "height": 816,
+        "sha256": "ad434b1ce563bb49b5933a9ad4e14a5b47c7fbebe7702aadea04f323966c9e8f",
+        "uploadedAt": "2026-12-09T16:41:56.721Z",
+        "repoPath": "images/page-04/wyvern-1796834514806.jpg",
+        "githubPath": "images/page-04/wyvern-1796834514806.jpg",
+        "unsynced": false
+      },
       "versions": [],
-      "updatedAt": "2026-12-09T11:44:29.559Z",
-      "options": [],
-      "selectedOptionId": null
+      "updatedAt": "2026-12-09T16:41:56.721Z",
+      "options": [
+        {
+          "optionId": "opt_1796834516721_wakxv",
+          "fileId": "img_1796834514027_b9ssc2u",
+          "fileName": "mehholden_Wyvern_dragon_with_no_front_arms_very_simple_childr_11d2cdea-d37a-4a5e-8061-51c97a0d1a1f_3.png",
+          "mimeType": "image/png",
+          "fileSize": 2228007,
+          "width": 1456,
+          "height": 816,
+          "sha256": "ad434b1ce563bb49b5933a9ad4e14a5b47c7fbebe7702aadea04f323966c9e8f",
+          "uploadedAt": "2026-12-09T16:41:56.721Z",
+          "addedAt": "2026-12-09T16:41:56.721Z",
+          "repoPath": "images/page-04/wyvern-1796834514806.jpg",
+          "githubPath": "images/page-04/wyvern-1796834514806.jpg",
+          "unsynced": false
+        }
+      ],
+      "selectedOptionId": "opt_1796834516721_wakxv"
     },
     {
       "id": "page-04-asset-1796818096836-bshn2",
