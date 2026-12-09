@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:41:25.842Z"
+    "updatedAt": "2026-12-09T16:41:39.746Z"
   },
   "pages": [
     {
@@ -864,7 +864,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:41:25.842Z",
+      "updatedAt": "2026-12-09T16:41:39.746Z",
       "options": [
         {
           "optionId": "opt_1796834485842_ldn95",
@@ -879,6 +879,21 @@
           "addedAt": "2026-12-09T16:41:25.842Z",
           "repoPath": "images/page-04/spider-1796834484024.jpg",
           "githubPath": "images/page-04/spider-1796834484024.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834499746_8wtlz",
+          "fileId": "img_1796834496714_h7eihne",
+          "fileName": "mehholden_Spider_giant_in_forest_very_simple_childrens_illust_af394a3e-2330-4946-81e4-d9b04952e65c_3.png",
+          "mimeType": "image/png",
+          "fileSize": 2382596,
+          "width": 1456,
+          "height": 816,
+          "sha256": "bf68f84b0a4658c08f7cc153c5ab31d278577455dd77466705dd786d1b0cf0a0",
+          "uploadedAt": "2026-12-09T16:41:39.746Z",
+          "addedAt": "2026-12-09T16:41:39.746Z",
+          "repoPath": "images/page-04/spider-1796834497637.jpg",
+          "githubPath": "images/page-04/spider-1796834497637.jpg",
           "unsynced": false
         }
       ],
