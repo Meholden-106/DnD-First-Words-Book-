@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T12:14:52.038Z"
+    "updatedAt": "2026-12-09T15:25:05.305Z"
   },
   "pages": [
     {
@@ -3853,16 +3853,40 @@
       "id": "page-04-asset-1796816669559-lne8b",
       "pageId": "page-04",
       "name": "Pegasus",
-      "status": "not_started",
+      "status": "uploaded",
       "completed": false,
       "notes": "A beautiful horse with enormous feathered wings.",
       "prompt": "",
       "order": 11,
-      "image": null,
+      "image": {
+        "fileId": "img_1796829897374_xk2f1uy",
+        "fileName": "mehholden_Pegasus_Very_simple_childrens_illustration_--ar_915_f5f84f6e-ab19-4b29-8f23-e956436154ae_3.png",
+        "mimeType": "image/png",
+        "fileSize": 2275936,
+        "width": 1456,
+        "height": 816,
+        "sha256": "c3aa606ef7c28a6b997ea24735f90d9072c47386d698400c9ffe7d06b624a53e",
+        "uploadedAt": "2026-12-09T15:25:05.305Z",
+        "githubPath": "images/page-04/pegasus-1796829898485.jpg"
+      },
       "versions": [],
-      "updatedAt": "2026-12-09T11:44:29.559Z",
-      "options": [],
-      "selectedOptionId": null
+      "updatedAt": "2026-12-09T15:25:05.305Z",
+      "options": [
+        {
+          "optionId": "opt_1796829905305_sty7c",
+          "fileId": "img_1796829897374_xk2f1uy",
+          "fileName": "mehholden_Pegasus_Very_simple_childrens_illustration_--ar_915_f5f84f6e-ab19-4b29-8f23-e956436154ae_3.png",
+          "mimeType": "image/png",
+          "fileSize": 2275936,
+          "width": 1456,
+          "height": 816,
+          "sha256": "c3aa606ef7c28a6b997ea24735f90d9072c47386d698400c9ffe7d06b624a53e",
+          "uploadedAt": "2026-12-09T15:25:05.305Z",
+          "addedAt": "2026-12-09T15:25:05.305Z",
+          "githubPath": "images/page-04/pegasus-1796829898485.jpg"
+        }
+      ],
+      "selectedOptionId": "opt_1796829905305_sty7c"
     },
     {
       "id": "page-04-asset-1796816669559-x8nnk",
