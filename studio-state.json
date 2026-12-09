@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:06:24.237Z"
+    "updatedAt": "2026-12-09T16:06:34.478Z"
   },
   "pages": [
     {
@@ -4093,16 +4093,44 @@
       "id": "page-04-asset-1796816669559-2vi7n",
       "pageId": "page-04",
       "name": "Displacer Beast",
-      "status": "not_started",
+      "status": "uploaded",
       "completed": false,
       "notes": "A sleek magical panther-like creature with tentacles.",
       "prompt": "",
       "order": 14,
-      "image": null,
+      "image": {
+        "fileId": "img_1796832391862_53kk77b",
+        "fileName": "mehholden_Displacer_Beast_very_simple_childrens_illustration__ba3d2140-3114-4003-af16-0a0eba649c0b_3.png",
+        "mimeType": "image/png",
+        "fileSize": 2143496,
+        "width": 1456,
+        "height": 816,
+        "sha256": "1950ea039ca0ffc41bf2003223bcddb351d1c51839d0a3e5c8e92d2d9b76ab07",
+        "uploadedAt": "2026-12-09T16:06:34.478Z",
+        "repoPath": "images/page-04/displacer-beast-1796832392738.jpg",
+        "githubPath": "images/page-04/displacer-beast-1796832392738.jpg",
+        "unsynced": false
+      },
       "versions": [],
-      "updatedAt": "2026-12-09T11:44:29.559Z",
-      "options": [],
-      "selectedOptionId": null
+      "updatedAt": "2026-12-09T16:06:34.478Z",
+      "options": [
+        {
+          "optionId": "opt_1796832394478_okd9a",
+          "fileId": "img_1796832391862_53kk77b",
+          "fileName": "mehholden_Displacer_Beast_very_simple_childrens_illustration__ba3d2140-3114-4003-af16-0a0eba649c0b_3.png",
+          "mimeType": "image/png",
+          "fileSize": 2143496,
+          "width": 1456,
+          "height": 816,
+          "sha256": "1950ea039ca0ffc41bf2003223bcddb351d1c51839d0a3e5c8e92d2d9b76ab07",
+          "uploadedAt": "2026-12-09T16:06:34.478Z",
+          "addedAt": "2026-12-09T16:06:34.478Z",
+          "repoPath": "images/page-04/displacer-beast-1796832392738.jpg",
+          "githubPath": "images/page-04/displacer-beast-1796832392738.jpg",
+          "unsynced": false
+        }
+      ],
+      "selectedOptionId": "opt_1796832394478_okd9a"
     },
     {
       "id": "page-04-asset-1796816669559-jtpq0",
