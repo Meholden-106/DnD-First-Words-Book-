@@ -193,7 +193,7 @@ async function safeDeleteUnusedFileIds(
       invalidateCachedImageUrl(fileId);
       await deleteImageFile(fileId);
       if (githubPath && !isRepoPathReferenced(nextState, githubPath)) {
-        deleteGitHubImage(githubPath).catch(() => undefined);
+        await deleteGitHubImage(githubPath).catch(() => undefined);
       }
     }
   }

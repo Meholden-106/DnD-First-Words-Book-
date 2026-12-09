@@ -280,7 +280,11 @@ export async function getImageFile(fileId: string, githubPath?: string): Promise
 
   const fetchPromise = (async () => {
     try {
-      const blob = await fetchGitHubImageBlob(resolvedPath);
+      let blob = await fetchGitHubImageBlob(resolvedPath).catch(() => null);
+      if (!blob) {
+        await new Promise((r) => setTimeout(r, 250));
+        blob = await fetchGitHubImageBlob(resolvedPath);
+      }
       if (blob) {
         await saveImageFile(fileId, blob);
       }
@@ -301,27 +305,43 @@ export async function prefetchMissingGitHubImages(state: StudioState): Promise<v
   const targets = new Map<string, string>();
 
   for (const asset of state.assets) {
-    if (asset.image?.fileId && asset.image.githubPath) {
-      targets.set(asset.image.fileId, asset.image.githubPath);
+    const primaryPath = asset.image?.repoPath || asset.image?.githubPath;
+    if (asset.image?.fileId && primaryPath) {
+      targets.set(asset.image.fileId, primaryPath);
     }
+  }
+  for (const asset of state.assets) {
     for (const opt of asset.options ?? []) {
-      if (opt.fileId && opt.githubPath) {
-        targets.set(opt.fileId, opt.githubPath);
+      const optPath = opt.repoPath || opt.githubPath;
+      if (opt.fileId && optPath && !targets.has(opt.fileId)) {
+        targets.set(opt.fileId, optPath);
       }
     }
   }
   for (const item of state.unassigned) {
-    if (item.image?.fileId && item.image.githubPath) {
-      targets.set(item.image.fileId, item.image.githubPath);
+    const itemPath = item.image?.repoPath || item.image?.githubPath;
+    if (item.image?.fileId && itemPath && !targets.has(item.image.fileId)) {
+      targets.set(item.image.fileId, itemPath);
     }
   }
 
-  for (const [fileId, repoPath] of targets.entries()) {
-    const cached = await getCachedImageFile(fileId);
-    if (!cached) {
-      await getImageFile(fileId, repoPath);
+  const entries = Array.from(targets.entries());
+  const concurrency = 4;
+  let cursor = 0;
+
+  async function worker() {
+    while (cursor < entries.length) {
+      const index = cursor;
+      cursor += 1;
+      const [fileId, repoPath] = entries[index];
+      const cached = await getCachedImageFile(fileId);
+      if (!cached) {
+        await getImageFile(fileId, repoPath);
+      }
     }
   }
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, entries.length) }, worker));
 }
 
 export async function deleteImageFile(fileId: string): Promise<void> {

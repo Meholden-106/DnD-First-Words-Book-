@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import express, { Request, Response } from 'express';
+import express, { type Request, type Response } from 'express';
 import multer from 'multer';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -762,12 +762,14 @@ async function startServer() {
           repoPath = overwritePathRaw;
         }
 
-        const result = await putGitHubFile({
-          repoPath,
-          contentBase64: fileBuffer.toString('base64'),
-          message: `Upload artwork ${repoPath}${assetIdRaw ? ` (asset ${assetIdRaw})` : ''}`,
-          token,
-        });
+        const result = await enqueueStateWrite(() =>
+          putGitHubFile({
+            repoPath,
+            contentBase64: fileBuffer.toString('base64'),
+            message: `Upload artwork ${repoPath}${assetIdRaw ? ` (asset ${assetIdRaw})` : ''}`,
+            token,
+          })
+        );
 
         res.json({
           ok: true,
@@ -950,11 +952,13 @@ async function startServer() {
     }
 
     try {
-      const result = await deleteGitHubFile({
-        repoPath,
-        message: `Remove unused artwork ${repoPath}`,
-        token,
-      });
+      const result = await enqueueStateWrite(() =>
+        deleteGitHubFile({
+          repoPath,
+          message: `Remove unused artwork ${repoPath}`,
+          token,
+        })
+      );
       res.json({ ok: true, deleted: result.deleted });
     } catch (err) {
       const status = err instanceof GitHubApiError ? err.status : 500;
