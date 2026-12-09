@@ -276,6 +276,136 @@ function enqueueStateWrite<T>(task: () => Promise<T>): Promise<T> {
   return next;
 }
 
+async function deleteGitHubFilesInSingleCommit({
+  repoPaths,
+  message,
+  token,
+}: {
+  repoPaths: string[];
+  message: string;
+  token: string;
+}): Promise<{ deletedPaths: string[]; commitSha: string | null }> {
+  const uniqueTargets = Array.from(new Set(repoPaths));
+  if (uniqueTargets.length === 0) {
+    return { deletedPaths: [], commitSha: null };
+  }
+
+  const maxAttempts = 3;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const refRes = await fetch(
+      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/ref/heads/${encodeURIComponent(GITHUB_BRANCH)}`,
+      { method: 'GET', headers: githubHeaders(token) }
+    );
+    if (!refRes.ok) {
+      throw new GitHubApiError(refRes.status, await parseGitHubError(refRes));
+    }
+    const refData = (await refRes.json()) as { object?: { sha?: string } };
+    const headCommitSha = refData.object?.sha;
+    if (!headCommitSha) {
+      throw new GitHubApiError(500, 'Could not resolve current branch HEAD commit.');
+    }
+
+    const commitRes = await fetch(
+      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/commits/${encodeURIComponent(headCommitSha)}`,
+      { method: 'GET', headers: githubHeaders(token) }
+    );
+    if (!commitRes.ok) {
+      throw new GitHubApiError(commitRes.status, await parseGitHubError(commitRes));
+    }
+    const commitData = (await commitRes.json()) as { tree?: { sha?: string } };
+    const baseTreeSha = commitData.tree?.sha;
+    if (!baseTreeSha) {
+      throw new GitHubApiError(500, 'Could not resolve base tree SHA for cleanup.');
+    }
+
+    const repoImages = await listRepoImages(token);
+    const existingSet = new Set(repoImages.map((img) => img.path));
+    const pathsToDelete = uniqueTargets.filter((p) => existingSet.has(p));
+
+    if (pathsToDelete.length === 0) {
+      return { deletedPaths: [], commitSha: null };
+    }
+
+    const createTreeRes = await fetch(
+      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees`,
+      {
+        method: 'POST',
+        headers: {
+          ...githubHeaders(token),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          base_tree: baseTreeSha,
+          tree: pathsToDelete.map((p) => ({
+            path: p,
+            mode: '100644',
+            type: 'blob',
+            sha: null,
+          })),
+        }),
+      }
+    );
+    if (!createTreeRes.ok) {
+      throw new GitHubApiError(createTreeRes.status, await parseGitHubError(createTreeRes));
+    }
+    const newTreeData = (await createTreeRes.json()) as { sha?: string };
+    if (!newTreeData.sha) {
+      throw new GitHubApiError(500, 'GitHub did not return a new tree SHA.');
+    }
+
+    const newCommitRes = await fetch(
+      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/commits`,
+      {
+        method: 'POST',
+        headers: {
+          ...githubHeaders(token),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message,
+          tree: newTreeData.sha,
+          parents: [headCommitSha],
+        }),
+      }
+    );
+    if (!newCommitRes.ok) {
+      throw new GitHubApiError(newCommitRes.status, await parseGitHubError(newCommitRes));
+    }
+    const newCommitData = (await newCommitRes.json()) as { sha?: string };
+    if (!newCommitData.sha) {
+      throw new GitHubApiError(500, 'GitHub did not return a new commit SHA.');
+    }
+
+    const updateRefRes = await fetch(
+      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/refs/heads/${encodeURIComponent(GITHUB_BRANCH)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          ...githubHeaders(token),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sha: newCommitData.sha,
+          force: false,
+        }),
+      }
+    );
+    if (updateRefRes.ok) {
+      return { deletedPaths: pathsToDelete, commitSha: newCommitData.sha };
+    }
+
+    const errMsg = await parseGitHubError(updateRefRes);
+    const isConflict = updateRefRes.status === 409 || updateRefRes.status === 422;
+    if (isConflict && attempt < maxAttempts - 1) {
+      await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+      continue;
+    }
+    throw new GitHubApiError(updateRefRes.status, errMsg);
+  }
+
+  throw new GitHubApiError(409, 'Branch head changed during cleanup commit.');
+}
+
 interface RepoImageEntry {
   path: string;
   size: number;
@@ -759,42 +889,41 @@ async function startServer() {
     }
 
     try {
-      const rawStateBuf = await getGitHubRawFile(STUDIO_STATE_PATH, token);
-      let referenced = new Set<string>();
-      if (rawStateBuf) {
-        referenced = collectReferencedRepoPaths(JSON.parse(rawStateBuf.toString('utf8')));
-      }
-
-      let deletedCount = 0;
-      const failed: Array<{ path: string; error: string }> = [];
-
-      // Delete sequentially to prevent GitHub branch-head race conflicts
-      for (const repoPath of requestedPaths) {
-        if (referenced.has(repoPath)) {
-          failed.push({
-            path: repoPath,
-            error: 'Skipped because it is referenced in studio-state.json.',
-          });
-          continue;
+      const result = await enqueueStateWrite(async () => {
+        const rawStateBuf = await getGitHubRawFile(STUDIO_STATE_PATH, token);
+        let referenced = new Set<string>();
+        if (rawStateBuf) {
+          referenced = collectReferencedRepoPaths(JSON.parse(rawStateBuf.toString('utf8')));
         }
-        try {
-          const result = await deleteGitHubFile({
-            repoPath,
-            message: `Clean up unused artwork ${repoPath}`,
-            token,
-          });
-          if (result.deleted) {
-            deletedCount += 1;
+
+        const failed: Array<{ path: string; error: string }> = [];
+        const safeToDelete: string[] = [];
+
+        for (const repoPath of requestedPaths) {
+          if (referenced.has(repoPath)) {
+            failed.push({
+              path: repoPath,
+              error: 'Skipped because it is referenced in studio-state.json.',
+            });
+          } else {
+            safeToDelete.push(repoPath);
           }
-        } catch (err) {
-          failed.push({
-            path: repoPath,
-            error: err instanceof Error ? err.message : 'Delete failed.',
-          });
         }
-      }
 
-      res.json({ deletedCount, failed });
+        const batch = await deleteGitHubFilesInSingleCommit({
+          repoPaths: safeToDelete,
+          message: `Clean up ${safeToDelete.length} unused image${safeToDelete.length === 1 ? '' : 's'}`,
+          token,
+        });
+
+        return {
+          deletedCount: batch.deletedPaths.length,
+          commitSha: batch.commitSha,
+          failed,
+        };
+      });
+
+      res.json(result);
     } catch (err) {
       const status = err instanceof GitHubApiError ? err.status : 500;
       const message = err instanceof Error ? err.message : 'Failed to clean up unused images.';
