@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T15:25:15.906Z"
+    "updatedAt": "2026-12-09T15:25:20.984Z"
   },
   "pages": [
     {
@@ -3870,7 +3870,7 @@
         "githubPath": "images/page-04/pegasus-1796829898485.jpg"
       },
       "versions": [],
-      "updatedAt": "2026-12-09T15:25:05.305Z",
+      "updatedAt": "2026-12-09T15:25:20.984Z",
       "options": [
         {
           "optionId": "opt_1796829905305_sty7c",
@@ -3884,6 +3884,32 @@
           "uploadedAt": "2026-12-09T15:25:05.305Z",
           "addedAt": "2026-12-09T15:25:05.305Z",
           "githubPath": "images/page-04/pegasus-1796829898485.jpg"
+        },
+        {
+          "optionId": "opt_1796829916054_423ho",
+          "fileId": "img_1796829905361_tns24f9",
+          "fileName": "mehholden_Pegasus_Very_simple_childrens_illustration_--ar_915_f5f84f6e-ab19-4b29-8f23-e956436154ae_2.png",
+          "mimeType": "image/png",
+          "fileSize": 1537609,
+          "width": 1456,
+          "height": 816,
+          "sha256": "2fe9f13a6685506974b6393f0bfb473282a2bb2911b3c3c2791781ea7a03318c",
+          "uploadedAt": "2026-12-09T15:25:16.054Z",
+          "addedAt": "2026-12-09T15:25:16.054Z",
+          "githubPath": "images/page-04/pegasus-1796829921880.jpg"
+        },
+        {
+          "optionId": "opt_1796829920984_6jfll",
+          "fileId": "img_1796829916106_5xxsxdj",
+          "fileName": "mehholden_Pegasus_Very_simple_childrens_illustration_--ar_915_f5f84f6e-ab19-4b29-8f23-e956436154ae_0.png",
+          "mimeType": "image/png",
+          "fileSize": 2332039,
+          "width": 1456,
+          "height": 816,
+          "sha256": "1cd863adbac1c5c3475e983c0cfa2f9b9cc356642ca56eb57336104e529094fc",
+          "uploadedAt": "2026-12-09T15:25:20.984Z",
+          "addedAt": "2026-12-09T15:25:20.984Z",
+          "githubPath": "images/page-04/pegasus-1796829917185.jpg"
         }
       ],
       "selectedOptionId": "opt_1796829905305_sty7c"
