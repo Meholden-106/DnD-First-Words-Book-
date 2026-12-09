@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:06:34.478Z"
+    "updatedAt": "2026-12-09T16:06:37.072Z"
   },
   "pages": [
     {
@@ -4112,7 +4112,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:06:34.478Z",
+      "updatedAt": "2026-12-09T16:06:37.072Z",
       "options": [
         {
           "optionId": "opt_1796832394478_okd9a",
@@ -4127,6 +4127,21 @@
           "addedAt": "2026-12-09T16:06:34.478Z",
           "repoPath": "images/page-04/displacer-beast-1796832392738.jpg",
           "githubPath": "images/page-04/displacer-beast-1796832392738.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796832397072_j5rw2",
+          "fileId": "img_1796832394530_bmkyto6",
+          "fileName": "mehholden_Displacer_Beast_very_simple_childrens_illustration__ba3d2140-3114-4003-af16-0a0eba649c0b_2.png",
+          "mimeType": "image/png",
+          "fileSize": 2456915,
+          "width": 1456,
+          "height": 816,
+          "sha256": "3f5e7bd3abdef0e5d6a057eaf6e3f7486dcd0b8212e65979c3ea496d8ccc60a9",
+          "uploadedAt": "2026-12-09T16:06:37.072Z",
+          "addedAt": "2026-12-09T16:06:37.072Z",
+          "repoPath": "images/page-04/displacer-beast-1796832395480.jpg",
+          "githubPath": "images/page-04/displacer-beast-1796832395480.jpg",
           "unsynced": false
         }
       ],
