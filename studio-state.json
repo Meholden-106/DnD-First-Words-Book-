@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:42:22.625Z"
+    "updatedAt": "2026-12-09T16:42:26.454Z"
   },
   "pages": [
     {
@@ -4699,12 +4699,27 @@
           "repoPath": "images/page-04/owl-bear-1796834539631.jpg",
           "githubPath": "images/page-04/owl-bear-1796834539631.jpg",
           "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834546454_da1gj",
+          "fileId": "img_1796834542671_uwxydqx",
+          "fileName": "mehholden_Owlbear_very_simple_childrens_illustration_--ar_169_0aa9bd8e-c3e8-4851-adf9-0a6fc4a7dbb9_0.png",
+          "mimeType": "image/png",
+          "fileSize": 1887070,
+          "width": 1456,
+          "height": 816,
+          "sha256": "f0ff167b627a1dcf1ab0e3605e8f6bf72a715f337c4b65ed2a022cccf8e11744",
+          "uploadedAt": "2026-12-09T16:42:26.454Z",
+          "addedAt": "2026-12-09T16:42:26.454Z",
+          "repoPath": "images/page-04/owl-bear-1796834543434.jpg",
+          "githubPath": "images/page-04/owl-bear-1796834543434.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796818260771_9stm3",
       "versions": [],
       "crossReferencePageIds": [],
-      "updatedAt": "2026-12-09T16:42:22.625Z"
+      "updatedAt": "2026-12-09T16:42:26.454Z"
     },
     {
       "id": "page-15-asset-1796818448366-iw87z",
