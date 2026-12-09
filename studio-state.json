@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:39:01.919Z"
+    "updatedAt": "2026-12-09T16:39:06.123Z"
   },
   "pages": [
     {
@@ -761,7 +761,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:39:01.919Z",
+      "updatedAt": "2026-12-09T16:39:06.123Z",
       "options": [
         {
           "optionId": "opt_1796834341919_5wa15",
@@ -776,6 +776,21 @@
           "addedAt": "2026-12-09T16:39:01.919Z",
           "repoPath": "images/page-04/raven-1796834338609.jpg",
           "githubPath": "images/page-04/raven-1796834338609.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834346123_7haln",
+          "fileId": "img_1796834341979_m2bs0id",
+          "fileName": "mehholden_Raven_with_back_backfull_of_mail_very_simple_childr_a542a31b-6dcf-447a-838e-f799f7d9b53d_0.png",
+          "mimeType": "image/png",
+          "fileSize": 2079738,
+          "width": 1456,
+          "height": 816,
+          "sha256": "55054c5a8d330c47468a25f55389aedc461391a17f338f6ffe8ce4c00a6ce39a",
+          "uploadedAt": "2026-12-09T16:39:06.123Z",
+          "addedAt": "2026-12-09T16:39:06.123Z",
+          "repoPath": "images/page-04/raven-1796834342782.jpg",
+          "githubPath": "images/page-04/raven-1796834342782.jpg",
           "unsynced": false
         }
       ],
