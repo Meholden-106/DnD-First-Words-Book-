@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:06:18.830Z"
+    "updatedAt": "2026-12-09T16:06:21.610Z"
   },
   "pages": [
     {
@@ -4039,7 +4039,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:06:18.830Z",
+      "updatedAt": "2026-12-09T16:06:21.610Z",
       "options": [
         {
           "optionId": "opt_1796832378830_69q8a",
@@ -4054,6 +4054,21 @@
           "addedAt": "2026-12-09T16:06:18.830Z",
           "repoPath": "images/page-04/hippogriff-1796832376957.jpg",
           "githubPath": "images/page-04/hippogriff-1796832376957.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796832381610_c7tfu",
+          "fileId": "img_1796832378893_stbc3ck",
+          "fileName": "mehholden_Hippogriff_Very_simple_childrens_illustration_--ar__21876c74-096a-4a65-9c19-8cb5c34dba09_2.png",
+          "mimeType": "image/png",
+          "fileSize": 2322385,
+          "width": 1456,
+          "height": 816,
+          "sha256": "2f4943d957ff40d008d3480f06d231dcf263b7edd958f5965e788cfbf32d15e8",
+          "uploadedAt": "2026-12-09T16:06:21.610Z",
+          "addedAt": "2026-12-09T16:06:21.610Z",
+          "repoPath": "images/page-04/hippogriff-1796832379801.jpg",
+          "githubPath": "images/page-04/hippogriff-1796832379801.jpg",
           "unsynced": false
         }
       ],
