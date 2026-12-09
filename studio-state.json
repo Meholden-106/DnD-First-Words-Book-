@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:41:56.721Z"
+    "updatedAt": "2026-12-09T16:42:01.077Z"
   },
   "pages": [
     {
@@ -4402,7 +4402,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:41:56.721Z",
+      "updatedAt": "2026-12-09T16:42:01.077Z",
       "options": [
         {
           "optionId": "opt_1796834516721_wakxv",
@@ -4417,6 +4417,21 @@
           "addedAt": "2026-12-09T16:41:56.721Z",
           "repoPath": "images/page-04/wyvern-1796834514806.jpg",
           "githubPath": "images/page-04/wyvern-1796834514806.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834521077_gnrmq",
+          "fileId": "img_1796834516802_x089u19",
+          "fileName": "mehholden_Wyvern_dragon_with_no_front_arms_very_simple_childr_11d2cdea-d37a-4a5e-8061-51c97a0d1a1f_1.png",
+          "mimeType": "image/png",
+          "fileSize": 2512554,
+          "width": 1456,
+          "height": 816,
+          "sha256": "34ec25bcaa2dc1e7a7ae96992106cc66983305a3951939b72cfc55ff004447ba",
+          "uploadedAt": "2026-12-09T16:42:01.077Z",
+          "addedAt": "2026-12-09T16:42:01.077Z",
+          "repoPath": "images/page-04/wyvern-1796834517699.jpg",
+          "githubPath": "images/page-04/wyvern-1796834517699.jpg",
           "unsynced": false
         }
       ],
