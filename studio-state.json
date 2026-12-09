@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:39:06.123Z"
+    "updatedAt": "2026-12-09T16:39:09.659Z"
   },
   "pages": [
     {
@@ -761,7 +761,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:39:06.123Z",
+      "updatedAt": "2026-12-09T16:39:09.659Z",
       "options": [
         {
           "optionId": "opt_1796834341919_5wa15",
@@ -791,6 +791,21 @@
           "addedAt": "2026-12-09T16:39:06.123Z",
           "repoPath": "images/page-04/raven-1796834342782.jpg",
           "githubPath": "images/page-04/raven-1796834342782.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834349659_y8ps4",
+          "fileId": "img_1796834346180_9ckvogz",
+          "fileName": "mehholden_Raven_very_simple_childrens_illustration_--ar_169_-_7e1ac5bc-7036-44ed-abfd-b42281ef183c_2.png",
+          "mimeType": "image/png",
+          "fileSize": 2131300,
+          "width": 1456,
+          "height": 816,
+          "sha256": "c282058f7e390edea7802e74d17cd1cc9eadc73d2c9f2323348b4b73be89e01e",
+          "uploadedAt": "2026-12-09T16:39:09.659Z",
+          "addedAt": "2026-12-09T16:39:09.659Z",
+          "repoPath": "images/page-04/raven-1796834346963.jpg",
+          "githubPath": "images/page-04/raven-1796834346963.jpg",
           "unsynced": false
         }
       ],
