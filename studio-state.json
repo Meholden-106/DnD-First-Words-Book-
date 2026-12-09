@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:33:40.893Z"
+    "updatedAt": "2026-12-09T16:38:37.771Z"
   },
   "pages": [
     {
@@ -658,7 +658,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:33:40.893Z",
+      "updatedAt": "2026-12-09T16:38:37.771Z",
       "options": [
         {
           "optionId": "opt_1796834020893_dnm8b",
@@ -673,6 +673,21 @@
           "addedAt": "2026-12-09T16:33:40.893Z",
           "repoPath": "images/page-04/cat-1796834018733.jpg",
           "githubPath": "images/page-04/cat-1796834018733.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834317771_wtnew",
+          "fileId": "img_1796834315175_e6fq561",
+          "fileName": "mehholden_Cat_sitting_on_the_lap_of_a_wizaed_simple_childrens_b352ae22-0d00-4ace-b20e-447124133d26_1.png",
+          "mimeType": "image/png",
+          "fileSize": 1738435,
+          "width": 1456,
+          "height": 816,
+          "sha256": "f232e59991a30910ace0046c61fca22feb113e821e315db8282c9e18442d694e",
+          "uploadedAt": "2026-12-09T16:38:37.771Z",
+          "addedAt": "2026-12-09T16:38:37.771Z",
+          "repoPath": "images/page-04/cat-1796834315922.jpg",
+          "githubPath": "images/page-04/cat-1796834315922.jpg",
           "unsynced": false
         }
       ],
