@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:39:09.659Z"
+    "updatedAt": "2026-12-09T16:41:25.842Z"
   },
   "pages": [
     {
@@ -845,16 +845,44 @@
       "id": "page-04-asset-7-mt5xk",
       "pageId": "page-04",
       "name": "Spider",
-      "status": "not_started",
+      "status": "uploaded",
       "completed": false,
       "notes": "",
       "prompt": "",
       "order": 6,
-      "image": null,
+      "image": {
+        "fileId": "img_1796834483125_edm74cc",
+        "fileName": "mehholden_Giant_friendly_spider_queen_in_forest_very_simple_c_657d22b7-726a-4863-accf-66fff550b3b8_2.png",
+        "mimeType": "image/png",
+        "fileSize": 2067077,
+        "width": 1456,
+        "height": 816,
+        "sha256": "184366da659a7f7642d60cc9c199943f9258dbc0ca90cd6d7a634a8fdaf2a896",
+        "uploadedAt": "2026-12-09T16:41:25.842Z",
+        "repoPath": "images/page-04/spider-1796834484024.jpg",
+        "githubPath": "images/page-04/spider-1796834484024.jpg",
+        "unsynced": false
+      },
       "versions": [],
-      "updatedAt": "2026-12-09T11:34:57.889Z",
-      "options": [],
-      "selectedOptionId": null
+      "updatedAt": "2026-12-09T16:41:25.842Z",
+      "options": [
+        {
+          "optionId": "opt_1796834485842_ldn95",
+          "fileId": "img_1796834483125_edm74cc",
+          "fileName": "mehholden_Giant_friendly_spider_queen_in_forest_very_simple_c_657d22b7-726a-4863-accf-66fff550b3b8_2.png",
+          "mimeType": "image/png",
+          "fileSize": 2067077,
+          "width": 1456,
+          "height": 816,
+          "sha256": "184366da659a7f7642d60cc9c199943f9258dbc0ca90cd6d7a634a8fdaf2a896",
+          "uploadedAt": "2026-12-09T16:41:25.842Z",
+          "addedAt": "2026-12-09T16:41:25.842Z",
+          "repoPath": "images/page-04/spider-1796834484024.jpg",
+          "githubPath": "images/page-04/spider-1796834484024.jpg",
+          "unsynced": false
+        }
+      ],
+      "selectedOptionId": "opt_1796834485842_ldn95"
     },
     {
       "id": "page-04-asset-8-0ylia",
