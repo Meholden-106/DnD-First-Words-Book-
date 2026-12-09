@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T15:25:05.305Z"
+    "updatedAt": "2026-12-09T15:25:10.982Z"
   },
   "pages": [
     {
@@ -3892,16 +3892,40 @@
       "id": "page-04-asset-1796816669559-x8nnk",
       "pageId": "page-04",
       "name": "Unicorn",
-      "status": "not_started",
+      "status": "uploaded",
       "completed": false,
       "notes": "A magical white horse with a spiralling horn.",
       "prompt": "",
       "order": 12,
-      "image": null,
+      "image": {
+        "fileId": "img_1796829908153_qj0b3ek",
+        "fileName": "mehholden_Unicorn_Very_simple_childrens_illustration_--ar_915_0ea0276d-0d25-4020-b447-63acd52f4b02_1.png",
+        "mimeType": "image/png",
+        "fileSize": 2052232,
+        "width": 1456,
+        "height": 816,
+        "sha256": "518cc47c1a871bb17b691845b09f78c9ca92e02ad45cc916cdd4e7c151bcd482",
+        "uploadedAt": "2026-12-09T15:25:10.982Z",
+        "githubPath": "images/page-04/unicorn-1796829908972.jpg"
+      },
       "versions": [],
-      "updatedAt": "2026-12-09T11:44:29.559Z",
-      "options": [],
-      "selectedOptionId": null
+      "updatedAt": "2026-12-09T15:25:10.982Z",
+      "options": [
+        {
+          "optionId": "opt_1796829910982_rhx7c",
+          "fileId": "img_1796829908153_qj0b3ek",
+          "fileName": "mehholden_Unicorn_Very_simple_childrens_illustration_--ar_915_0ea0276d-0d25-4020-b447-63acd52f4b02_1.png",
+          "mimeType": "image/png",
+          "fileSize": 2052232,
+          "width": 1456,
+          "height": 816,
+          "sha256": "518cc47c1a871bb17b691845b09f78c9ca92e02ad45cc916cdd4e7c151bcd482",
+          "uploadedAt": "2026-12-09T15:25:10.982Z",
+          "addedAt": "2026-12-09T15:25:10.982Z",
+          "githubPath": "images/page-04/unicorn-1796829908972.jpg"
+        }
+      ],
+      "selectedOptionId": "opt_1796829910982_rhx7c"
     },
     {
       "id": "page-04-asset-1796816669559-355fp",
