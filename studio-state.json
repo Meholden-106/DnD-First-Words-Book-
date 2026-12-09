@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:33:32.206Z"
+    "updatedAt": "2026-12-09T16:33:40.893Z"
   },
   "pages": [
     {
@@ -639,16 +639,44 @@
       "id": "page-04-asset-2-w14kj",
       "pageId": "page-04",
       "name": "Cat",
-      "status": "not_started",
+      "status": "uploaded",
       "completed": false,
       "notes": "",
       "prompt": "",
       "order": 1,
-      "image": null,
+      "image": {
+        "fileId": "img_1796834017896_c27p7wr",
+        "fileName": "mehholden_Cat_sitting_on_an_open_spell_boook_simple_childrens_a59ca897-146d-4317-b710-aa3221f6e0ba_3.png",
+        "mimeType": "image/png",
+        "fileSize": 2433541,
+        "width": 1456,
+        "height": 816,
+        "sha256": "55093bc3a4f2b446177b0533902432afc5b040e3e195d392bc78537ba2b596f9",
+        "uploadedAt": "2026-12-09T16:33:40.893Z",
+        "repoPath": "images/page-04/cat-1796834018733.jpg",
+        "githubPath": "images/page-04/cat-1796834018733.jpg",
+        "unsynced": false
+      },
       "versions": [],
-      "updatedAt": "2026-12-09T11:34:57.889Z",
-      "options": [],
-      "selectedOptionId": null
+      "updatedAt": "2026-12-09T16:33:40.893Z",
+      "options": [
+        {
+          "optionId": "opt_1796834020893_dnm8b",
+          "fileId": "img_1796834017896_c27p7wr",
+          "fileName": "mehholden_Cat_sitting_on_an_open_spell_boook_simple_childrens_a59ca897-146d-4317-b710-aa3221f6e0ba_3.png",
+          "mimeType": "image/png",
+          "fileSize": 2433541,
+          "width": 1456,
+          "height": 816,
+          "sha256": "55093bc3a4f2b446177b0533902432afc5b040e3e195d392bc78537ba2b596f9",
+          "uploadedAt": "2026-12-09T16:33:40.893Z",
+          "addedAt": "2026-12-09T16:33:40.893Z",
+          "repoPath": "images/page-04/cat-1796834018733.jpg",
+          "githubPath": "images/page-04/cat-1796834018733.jpg",
+          "unsynced": false
+        }
+      ],
+      "selectedOptionId": "opt_1796834020893_dnm8b"
     },
     {
       "id": "page-04-asset-3-nloiy",
