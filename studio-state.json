@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:38:46.629Z"
+    "updatedAt": "2026-12-09T16:39:01.919Z"
   },
   "pages": [
     {
@@ -742,16 +742,44 @@
       "id": "page-04-asset-4-sqkar",
       "pageId": "page-04",
       "name": "Raven",
-      "status": "not_started",
+      "status": "uploaded",
       "completed": false,
       "notes": "",
       "prompt": "",
       "order": 3,
-      "image": null,
+      "image": {
+        "fileId": "img_1796834337884_sg09xwb",
+        "fileName": "mehholden_Raven_with_back_backfull_of_mail_very_simple_childr_a542a31b-6dcf-447a-838e-f799f7d9b53d_3.png",
+        "mimeType": "image/png",
+        "fileSize": 2005140,
+        "width": 1456,
+        "height": 816,
+        "sha256": "fec6c40cc9b364f9501aa61eff7fba52181e1a4ea366b6b23f9e9485dd6e7c9c",
+        "uploadedAt": "2026-12-09T16:39:01.919Z",
+        "repoPath": "images/page-04/raven-1796834338609.jpg",
+        "githubPath": "images/page-04/raven-1796834338609.jpg",
+        "unsynced": false
+      },
       "versions": [],
-      "updatedAt": "2026-12-09T11:34:57.889Z",
-      "options": [],
-      "selectedOptionId": null
+      "updatedAt": "2026-12-09T16:39:01.919Z",
+      "options": [
+        {
+          "optionId": "opt_1796834341919_5wa15",
+          "fileId": "img_1796834337884_sg09xwb",
+          "fileName": "mehholden_Raven_with_back_backfull_of_mail_very_simple_childr_a542a31b-6dcf-447a-838e-f799f7d9b53d_3.png",
+          "mimeType": "image/png",
+          "fileSize": 2005140,
+          "width": 1456,
+          "height": 816,
+          "sha256": "fec6c40cc9b364f9501aa61eff7fba52181e1a4ea366b6b23f9e9485dd6e7c9c",
+          "uploadedAt": "2026-12-09T16:39:01.919Z",
+          "addedAt": "2026-12-09T16:39:01.919Z",
+          "repoPath": "images/page-04/raven-1796834338609.jpg",
+          "githubPath": "images/page-04/raven-1796834338609.jpg",
+          "unsynced": false
+        }
+      ],
+      "selectedOptionId": "opt_1796834341919_5wa15"
     },
     {
       "id": "page-04-asset-5-7o2wv",
