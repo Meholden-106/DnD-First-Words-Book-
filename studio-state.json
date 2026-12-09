@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:42:01.077Z"
+    "updatedAt": "2026-12-09T16:42:04.976Z"
   },
   "pages": [
     {
@@ -4402,7 +4402,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:42:01.077Z",
+      "updatedAt": "2026-12-09T16:42:04.976Z",
       "options": [
         {
           "optionId": "opt_1796834516721_wakxv",
@@ -4432,6 +4432,21 @@
           "addedAt": "2026-12-09T16:42:01.077Z",
           "repoPath": "images/page-04/wyvern-1796834517699.jpg",
           "githubPath": "images/page-04/wyvern-1796834517699.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834524976_mq3js",
+          "fileId": "img_1796834521129_v5iog54",
+          "fileName": "mehholden_Wyvern_very_simple_childrens_illustration_--ar_169__f7c4e276-3ea4-416d-9a75-df9124b84d88_3.png",
+          "mimeType": "image/png",
+          "fileSize": 2075866,
+          "width": 1456,
+          "height": 816,
+          "sha256": "e4ae860486fc16c385db49267800cc81d75fbbe1a877ec1bd178171796c251a8",
+          "uploadedAt": "2026-12-09T16:42:04.976Z",
+          "addedAt": "2026-12-09T16:42:04.976Z",
+          "repoPath": "images/page-04/wyvern-1796834521876.jpg",
+          "githubPath": "images/page-04/wyvern-1796834521876.jpg",
           "unsynced": false
         }
       ],
