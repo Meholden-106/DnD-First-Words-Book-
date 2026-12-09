@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:42:18.815Z"
+    "updatedAt": "2026-12-09T16:42:22.625Z"
   },
   "pages": [
     {
@@ -4684,12 +4684,27 @@
           "repoPath": "images/page-04/owl-bear-1796834535941.jpg",
           "githubPath": "images/page-04/owl-bear-1796834535941.jpg",
           "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834542625_tlj8y",
+          "fileId": "img_1796834538862_zo2mj9w",
+          "fileName": "mehholden_Owlbear_having_picnic_with_druid_with_mushroom_hat__d90f6759-21fd-4550-a82f-741ad40ef70e_1.png",
+          "mimeType": "image/png",
+          "fileSize": 1845841,
+          "width": 1456,
+          "height": 816,
+          "sha256": "af1be2551ee683e923b34f849a268004b0b5144600c3daa5250cae7a88445f44",
+          "uploadedAt": "2026-12-09T16:42:22.625Z",
+          "addedAt": "2026-12-09T16:42:22.625Z",
+          "repoPath": "images/page-04/owl-bear-1796834539631.jpg",
+          "githubPath": "images/page-04/owl-bear-1796834539631.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796818260771_9stm3",
       "versions": [],
       "crossReferencePageIds": [],
-      "updatedAt": "2026-12-09T16:42:18.815Z"
+      "updatedAt": "2026-12-09T16:42:22.625Z"
     },
     {
       "id": "page-15-asset-1796818448366-iw87z",
