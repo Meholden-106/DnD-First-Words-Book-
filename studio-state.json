@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T16:38:42.516Z"
+    "updatedAt": "2026-12-09T16:38:46.629Z"
   },
   "pages": [
     {
@@ -658,7 +658,7 @@
         "unsynced": false
       },
       "versions": [],
-      "updatedAt": "2026-12-09T16:38:42.516Z",
+      "updatedAt": "2026-12-09T16:38:46.629Z",
       "options": [
         {
           "optionId": "opt_1796834020893_dnm8b",
@@ -703,6 +703,21 @@
           "addedAt": "2026-12-09T16:38:42.516Z",
           "repoPath": "images/page-04/cat-1796834318575.jpg",
           "githubPath": "images/page-04/cat-1796834318575.jpg",
+          "unsynced": false
+        },
+        {
+          "optionId": "opt_1796834326629_eim22",
+          "fileId": "img_1796834322570_1m5d3xp",
+          "fileName": "mehholden_Cat_in_potion_shopvery_simple_childrens_illustratio_5ac10ec6-271f-4faa-83c2-cd0efd17ad69_1.png",
+          "mimeType": "image/png",
+          "fileSize": 1497811,
+          "width": 1456,
+          "height": 816,
+          "sha256": "e3b6976f7bde457e966af0802ed641da5660d95e7e306e15409af7cdec28174d",
+          "uploadedAt": "2026-12-09T16:38:46.629Z",
+          "addedAt": "2026-12-09T16:38:46.629Z",
+          "repoPath": "images/page-04/cat-1796834323258.jpg",
+          "githubPath": "images/page-04/cat-1796834323258.jpg",
           "unsynced": false
         }
       ],
