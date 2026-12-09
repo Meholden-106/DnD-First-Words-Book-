@@ -5,7 +5,7 @@
     "subtitle": "28-Page Illustrated Children’s Book",
     "status": "in_production",
     "createdAt": "2026-12-09T11:34:57.889Z",
-    "updatedAt": "2026-12-09T15:25:20.984Z"
+    "updatedAt": "2026-12-09T16:06:18.830Z"
   },
   "pages": [
     {
@@ -1960,7 +1960,9 @@
         "height": 816,
         "sha256": "e2e947fc7408b81302875fb137ec4fe14f6448ba513fca308b0963b48267401a",
         "uploadedAt": "2026-12-09T12:14:44.935Z",
-        "githubPath": "images/page-15/beholder-1796829824774.jpg"
+        "githubPath": "images/page-15/beholder-1796829824774.jpg",
+        "repoPath": "images/page-15/beholder-1796829824774.jpg",
+        "unsynced": false
       },
       "versions": [],
       "updatedAt": "2026-12-09T12:14:52.038Z",
@@ -1976,7 +1978,9 @@
           "sha256": "e2e947fc7408b81302875fb137ec4fe14f6448ba513fca308b0963b48267401a",
           "uploadedAt": "2026-12-09T12:14:44.935Z",
           "addedAt": "2026-12-09T12:14:44.935Z",
-          "githubPath": "images/page-15/beholder-1796829824774.jpg"
+          "githubPath": "images/page-15/beholder-1796829824774.jpg",
+          "repoPath": "images/page-15/beholder-1796829824774.jpg",
+          "unsynced": false
         },
         {
           "optionId": "opt_1796818485018_f61p3",
@@ -1989,7 +1993,9 @@
           "sha256": "c40889a78a0aa15ada85263299da2b6fa7c29f2d664a0df160c73dbeb7113e74",
           "uploadedAt": "2026-12-09T12:14:45.018Z",
           "addedAt": "2026-12-09T12:14:45.018Z",
-          "githubPath": "images/page-15/beholder-1796829827271.jpg"
+          "githubPath": "images/page-15/beholder-1796829827271.jpg",
+          "repoPath": "images/page-15/beholder-1796829827271.jpg",
+          "unsynced": false
         },
         {
           "optionId": "opt_1796818485097_w6mo6",
@@ -2002,7 +2008,9 @@
           "sha256": "28f868d9492a19351b4c7b4fa7a877a57bbbd026f61c66372df6071772ad2db9",
           "uploadedAt": "2026-12-09T12:14:45.097Z",
           "addedAt": "2026-12-09T12:14:45.097Z",
-          "githubPath": "images/page-15/beholder-1796829829682.jpg"
+          "githubPath": "images/page-15/beholder-1796829829682.jpg",
+          "repoPath": "images/page-15/beholder-1796829829682.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796818484935_d9zt5"
@@ -3645,7 +3653,9 @@
         "height": 816,
         "sha256": "a76f0d7b373cd1b7849a932e84583b0d5d7e71a3cceabfa5a6f1e8a619b4f2df",
         "uploadedAt": "2026-12-09T12:11:21.898Z",
-        "githubPath": "images/page-04/dire-wolf-1796829832264.jpg"
+        "githubPath": "images/page-04/dire-wolf-1796829832264.jpg",
+        "repoPath": "images/page-04/dire-wolf-1796829832264.jpg",
+        "unsynced": false
       },
       "versions": [],
       "updatedAt": "2026-12-09T12:12:03.490Z",
@@ -3661,7 +3671,9 @@
           "uploadedAt": "2026-12-09T12:11:21.898Z",
           "optionId": "opt_1796818289875_3ui4k",
           "addedAt": "2026-12-09T12:11:29.875Z",
-          "githubPath": "images/page-04/dire-wolf-1796829832264.jpg"
+          "githubPath": "images/page-04/dire-wolf-1796829832264.jpg",
+          "repoPath": "images/page-04/dire-wolf-1796829832264.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818281919_pemrky3",
@@ -3674,7 +3686,9 @@
           "uploadedAt": "2026-12-09T12:11:21.898Z",
           "optionId": "opt_1796818295241_y7pr7",
           "addedAt": "2026-12-09T12:11:35.241Z",
-          "githubPath": "images/page-04/dire-wolf-1796829834741.jpg"
+          "githubPath": "images/page-04/dire-wolf-1796829834741.jpg",
+          "repoPath": "images/page-04/dire-wolf-1796829834741.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818281929_gklnc2a",
@@ -3687,7 +3701,9 @@
           "uploadedAt": "2026-12-09T12:11:21.898Z",
           "optionId": "opt_1796818299515_7tbdd",
           "addedAt": "2026-12-09T12:11:39.515Z",
-          "githubPath": "images/page-04/dire-wolf-1796829837253.jpg"
+          "githubPath": "images/page-04/dire-wolf-1796829837253.jpg",
+          "repoPath": "images/page-04/dire-wolf-1796829837253.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818281940_t3np3l2",
@@ -3700,7 +3716,9 @@
           "uploadedAt": "2026-12-09T12:11:21.898Z",
           "optionId": "opt_1796818304995_f0qvi",
           "addedAt": "2026-12-09T12:11:44.995Z",
-          "githubPath": "images/page-04/dire-wolf-1796829839775.jpg"
+          "githubPath": "images/page-04/dire-wolf-1796829839775.jpg",
+          "repoPath": "images/page-04/dire-wolf-1796829839775.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818281948_7xrul1a",
@@ -3713,7 +3731,9 @@
           "uploadedAt": "2026-12-09T12:11:21.898Z",
           "optionId": "opt_1796818309727_2rf7m",
           "addedAt": "2026-12-09T12:11:49.727Z",
-          "githubPath": "images/page-04/dire-wolf-1796829842222.jpg"
+          "githubPath": "images/page-04/dire-wolf-1796829842222.jpg",
+          "repoPath": "images/page-04/dire-wolf-1796829842222.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818281956_7pzchw5",
@@ -3726,7 +3746,9 @@
           "uploadedAt": "2026-12-09T12:11:21.898Z",
           "optionId": "opt_1796818318799_bcmhw",
           "addedAt": "2026-12-09T12:11:58.799Z",
-          "githubPath": "images/page-04/dire-wolf-1796829844827.jpg"
+          "githubPath": "images/page-04/dire-wolf-1796829844827.jpg",
+          "repoPath": "images/page-04/dire-wolf-1796829844827.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818281966_3w4lb1h",
@@ -3739,7 +3761,9 @@
           "uploadedAt": "2026-12-09T12:11:21.898Z",
           "optionId": "opt_1796818323490_xyl2n",
           "addedAt": "2026-12-09T12:12:03.490Z",
-          "githubPath": "images/page-04/dire-wolf-1796829847616.jpg"
+          "githubPath": "images/page-04/dire-wolf-1796829847616.jpg",
+          "repoPath": "images/page-04/dire-wolf-1796829847616.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796818289875_3ui4k",
@@ -3763,7 +3787,9 @@
         "height": 816,
         "sha256": "3bc2d2e6b86e769e9c10b1d075faf88cec3d54f1196aab4eea86b41f45a0a211",
         "uploadedAt": "2026-12-09T11:37:21.612Z",
-        "githubPath": "images/page-04/griffin-1796829850114.jpg"
+        "githubPath": "images/page-04/griffin-1796829850114.jpg",
+        "repoPath": "images/page-04/griffin-1796829850114.jpg",
+        "unsynced": false
       },
       "versions": [],
       "updatedAt": "2026-12-09T11:50:18.207Z",
@@ -3779,7 +3805,9 @@
           "uploadedAt": "2026-12-09T11:37:21.612Z",
           "optionId": "opt_unassigned_1796816241626_2czbair",
           "addedAt": "2026-12-09T11:37:21.612Z",
-          "githubPath": "images/page-04/griffin-1796829850114.jpg"
+          "githubPath": "images/page-04/griffin-1796829850114.jpg",
+          "repoPath": "images/page-04/griffin-1796829850114.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796816241647_inht7hs",
@@ -3792,7 +3820,9 @@
           "uploadedAt": "2026-12-09T11:37:21.612Z",
           "optionId": "ver_1796816693879_v9asd",
           "addedAt": "2026-12-09T11:44:53.879Z",
-          "githubPath": "images/page-04/griffin-1796829852890.jpg"
+          "githubPath": "images/page-04/griffin-1796829852890.jpg",
+          "repoPath": "images/page-04/griffin-1796829852890.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_unassigned_1796816241626_2czbair"
@@ -3815,7 +3845,9 @@
         "height": 816,
         "sha256": "a4a09637e2f5e48d1e07c4a0a309b4d0c6b72230284e9d934ecc020f199060bf",
         "uploadedAt": "2026-12-09T12:13:02.008Z",
-        "githubPath": "images/page-04/dragon-1796829855393.jpg"
+        "githubPath": "images/page-04/dragon-1796829855393.jpg",
+        "repoPath": "images/page-04/dragon-1796829855393.jpg",
+        "unsynced": false
       },
       "versions": [],
       "updatedAt": "2026-12-09T12:13:02.124Z",
@@ -3831,7 +3863,9 @@
           "sha256": "a4a09637e2f5e48d1e07c4a0a309b4d0c6b72230284e9d934ecc020f199060bf",
           "uploadedAt": "2026-12-09T12:13:02.008Z",
           "addedAt": "2026-12-09T12:13:02.008Z",
-          "githubPath": "images/page-04/dragon-1796829855393.jpg"
+          "githubPath": "images/page-04/dragon-1796829855393.jpg",
+          "repoPath": "images/page-04/dragon-1796829855393.jpg",
+          "unsynced": false
         },
         {
           "optionId": "opt_1796818382124_681fn",
@@ -3844,7 +3878,9 @@
           "sha256": "62e1bf2308b91ec57fbbcd1ef61701f6e298a249587a447fc1db5e5f2730a9d8",
           "uploadedAt": "2026-12-09T12:13:02.124Z",
           "addedAt": "2026-12-09T12:13:02.124Z",
-          "githubPath": "images/page-04/dragon-1796829858067.jpg"
+          "githubPath": "images/page-04/dragon-1796829858067.jpg",
+          "repoPath": "images/page-04/dragon-1796829858067.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796818382008_rhsw3"
@@ -3867,7 +3903,9 @@
         "height": 816,
         "sha256": "c3aa606ef7c28a6b997ea24735f90d9072c47386d698400c9ffe7d06b624a53e",
         "uploadedAt": "2026-12-09T15:25:05.305Z",
-        "githubPath": "images/page-04/pegasus-1796829898485.jpg"
+        "githubPath": "images/page-04/pegasus-1796829898485.jpg",
+        "repoPath": "images/page-04/pegasus-1796829898485.jpg",
+        "unsynced": false
       },
       "versions": [],
       "updatedAt": "2026-12-09T15:25:20.984Z",
@@ -3883,7 +3921,9 @@
           "sha256": "c3aa606ef7c28a6b997ea24735f90d9072c47386d698400c9ffe7d06b624a53e",
           "uploadedAt": "2026-12-09T15:25:05.305Z",
           "addedAt": "2026-12-09T15:25:05.305Z",
-          "githubPath": "images/page-04/pegasus-1796829898485.jpg"
+          "githubPath": "images/page-04/pegasus-1796829898485.jpg",
+          "repoPath": "images/page-04/pegasus-1796829898485.jpg",
+          "unsynced": false
         },
         {
           "optionId": "opt_1796829916054_423ho",
@@ -3896,7 +3936,9 @@
           "sha256": "2fe9f13a6685506974b6393f0bfb473282a2bb2911b3c3c2791781ea7a03318c",
           "uploadedAt": "2026-12-09T15:25:16.054Z",
           "addedAt": "2026-12-09T15:25:16.054Z",
-          "githubPath": "images/page-04/pegasus-1796829921880.jpg"
+          "githubPath": "images/page-04/pegasus-1796829921880.jpg",
+          "repoPath": "images/page-04/pegasus-1796829921880.jpg",
+          "unsynced": false
         },
         {
           "optionId": "opt_1796829920984_6jfll",
@@ -3909,7 +3951,9 @@
           "sha256": "1cd863adbac1c5c3475e983c0cfa2f9b9cc356642ca56eb57336104e529094fc",
           "uploadedAt": "2026-12-09T15:25:20.984Z",
           "addedAt": "2026-12-09T15:25:20.984Z",
-          "githubPath": "images/page-04/pegasus-1796829917185.jpg"
+          "githubPath": "images/page-04/pegasus-1796829917185.jpg",
+          "repoPath": "images/page-04/pegasus-1796829917185.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796829905305_sty7c"
@@ -3932,7 +3976,9 @@
         "height": 816,
         "sha256": "518cc47c1a871bb17b691845b09f78c9ca92e02ad45cc916cdd4e7c151bcd482",
         "uploadedAt": "2026-12-09T15:25:10.982Z",
-        "githubPath": "images/page-04/unicorn-1796829908972.jpg"
+        "githubPath": "images/page-04/unicorn-1796829908972.jpg",
+        "repoPath": "images/page-04/unicorn-1796829908972.jpg",
+        "unsynced": false
       },
       "versions": [],
       "updatedAt": "2026-12-09T15:25:15.906Z",
@@ -3948,7 +3994,9 @@
           "sha256": "518cc47c1a871bb17b691845b09f78c9ca92e02ad45cc916cdd4e7c151bcd482",
           "uploadedAt": "2026-12-09T15:25:10.982Z",
           "addedAt": "2026-12-09T15:25:10.982Z",
-          "githubPath": "images/page-04/unicorn-1796829908972.jpg"
+          "githubPath": "images/page-04/unicorn-1796829908972.jpg",
+          "repoPath": "images/page-04/unicorn-1796829908972.jpg",
+          "unsynced": false
         },
         {
           "optionId": "opt_1796829915906_tnsyt",
@@ -3961,7 +4009,9 @@
           "sha256": "a005d4c88d0973a4060d53f04a82c20dd38213352854443c3d4e55118260c858",
           "uploadedAt": "2026-12-09T15:25:15.906Z",
           "addedAt": "2026-12-09T15:25:15.906Z",
-          "githubPath": "images/page-04/unicorn-1796829911800.jpg"
+          "githubPath": "images/page-04/unicorn-1796829911800.jpg",
+          "repoPath": "images/page-04/unicorn-1796829911800.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796829910982_rhx7c"
@@ -3970,16 +4020,44 @@
       "id": "page-04-asset-1796816669559-355fp",
       "pageId": "page-04",
       "name": "Hippogriff",
-      "status": "not_started",
+      "status": "uploaded",
       "completed": false,
       "notes": "Half horse, half eagle.",
       "prompt": "",
       "order": 13,
-      "image": null,
+      "image": {
+        "fileId": "img_1796832376095_kg57s6x",
+        "fileName": "mehholden_Hippogriff_FLYING_Very_simple_childrens_illustratio_c1a7db17-d33b-442d-825c-8c9f7c9feec1_2.png",
+        "mimeType": "image/png",
+        "fileSize": 2190470,
+        "width": 1456,
+        "height": 816,
+        "sha256": "57e987a0974a35ce96adb4ca5327799cdd60f4df1065fa2b5f68210f85ee4e7d",
+        "uploadedAt": "2026-12-09T16:06:18.830Z",
+        "repoPath": "images/page-04/hippogriff-1796832376957.jpg",
+        "githubPath": "images/page-04/hippogriff-1796832376957.jpg",
+        "unsynced": false
+      },
       "versions": [],
-      "updatedAt": "2026-12-09T11:44:29.559Z",
-      "options": [],
-      "selectedOptionId": null
+      "updatedAt": "2026-12-09T16:06:18.830Z",
+      "options": [
+        {
+          "optionId": "opt_1796832378830_69q8a",
+          "fileId": "img_1796832376095_kg57s6x",
+          "fileName": "mehholden_Hippogriff_FLYING_Very_simple_childrens_illustratio_c1a7db17-d33b-442d-825c-8c9f7c9feec1_2.png",
+          "mimeType": "image/png",
+          "fileSize": 2190470,
+          "width": 1456,
+          "height": 816,
+          "sha256": "57e987a0974a35ce96adb4ca5327799cdd60f4df1065fa2b5f68210f85ee4e7d",
+          "uploadedAt": "2026-12-09T16:06:18.830Z",
+          "addedAt": "2026-12-09T16:06:18.830Z",
+          "repoPath": "images/page-04/hippogriff-1796832376957.jpg",
+          "githubPath": "images/page-04/hippogriff-1796832376957.jpg",
+          "unsynced": false
+        }
+      ],
+      "selectedOptionId": "opt_1796832378830_69q8a"
     },
     {
       "id": "page-04-asset-1796816669559-2vi7n",
@@ -4029,7 +4107,9 @@
         "height": 816,
         "sha256": "a849160b8c20bd81427e2e3290e2bb56fe551e8ea0882aa6cf5cc0d4a60e111c",
         "uploadedAt": "2026-12-09T11:51:50.962Z",
-        "githubPath": "images/page-04/korbold-1796829860622.jpg"
+        "githubPath": "images/page-04/korbold-1796829860622.jpg",
+        "repoPath": "images/page-04/korbold-1796829860622.jpg",
+        "unsynced": false
       },
       "options": [
         {
@@ -4043,7 +4123,9 @@
           "uploadedAt": "2026-12-09T11:51:50.962Z",
           "optionId": "opt_1796818096836_de8iu",
           "addedAt": "2026-12-09T12:08:16.836Z",
-          "githubPath": "images/page-04/korbold-1796829860622.jpg"
+          "githubPath": "images/page-04/korbold-1796829860622.jpg",
+          "repoPath": "images/page-04/korbold-1796829860622.jpg",
+          "unsynced": false
         },
         {
           "optionId": "opt_1796818146331_763im",
@@ -4056,7 +4138,9 @@
           "sha256": "c753fee104a6bf4284c741ac50805a9463c8646a647de34bb4dc9cc1475e318f",
           "uploadedAt": "2026-12-09T12:09:06.331Z",
           "addedAt": "2026-12-09T12:09:06.331Z",
-          "githubPath": "images/page-04/korbold-1796829862774.jpg"
+          "githubPath": "images/page-04/korbold-1796829862774.jpg",
+          "repoPath": "images/page-04/korbold-1796829862774.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796818096836_de8iu",
@@ -4084,7 +4168,9 @@
         "height": 816,
         "sha256": "361d00e1a040dd2e1bb1e9b9b218a6d7cf1fb170a5253d5101e9aa7f0e9fed02",
         "uploadedAt": "2026-12-09T12:09:45.182Z",
-        "githubPath": "images/page-15/mind-flayer-1796829865243.jpg"
+        "githubPath": "images/page-15/mind-flayer-1796829865243.jpg",
+        "repoPath": "images/page-15/mind-flayer-1796829865243.jpg",
+        "unsynced": false
       },
       "options": [
         {
@@ -4098,7 +4184,9 @@
           "uploadedAt": "2026-12-09T12:09:45.182Z",
           "optionId": "opt_1796818211485_c7i9a",
           "addedAt": "2026-12-09T12:10:11.485Z",
-          "githubPath": "images/page-15/mind-flayer-1796829865243.jpg"
+          "githubPath": "images/page-15/mind-flayer-1796829865243.jpg",
+          "repoPath": "images/page-15/mind-flayer-1796829865243.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818185204_53tmoob",
@@ -4111,7 +4199,9 @@
           "uploadedAt": "2026-12-09T12:09:45.182Z",
           "optionId": "opt_1796818218437_9i033",
           "addedAt": "2026-12-09T12:10:18.437Z",
-          "githubPath": "images/page-15/mind-flayer-1796829869972.jpg"
+          "githubPath": "images/page-15/mind-flayer-1796829869972.jpg",
+          "repoPath": "images/page-15/mind-flayer-1796829869972.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796818211485_c7i9a",
@@ -4137,7 +4227,9 @@
         "height": 1024,
         "sha256": "92a72bb272309c4a319dac5697b72f0febf0e73d380ec1525dab94d0524ba429",
         "uploadedAt": "2026-12-09T12:10:40.379Z",
-        "githubPath": "images/page-04/owl-bear-1796829872338.jpg"
+        "githubPath": "images/page-04/owl-bear-1796829872338.jpg",
+        "repoPath": "images/page-04/owl-bear-1796829872338.jpg",
+        "unsynced": false
       },
       "options": [
         {
@@ -4151,7 +4243,9 @@
           "uploadedAt": "2026-12-09T12:10:40.379Z",
           "optionId": "opt_1796818260771_9stm3",
           "addedAt": "2026-12-09T12:11:00.771Z",
-          "githubPath": "images/page-04/owl-bear-1796829872338.jpg"
+          "githubPath": "images/page-04/owl-bear-1796829872338.jpg",
+          "repoPath": "images/page-04/owl-bear-1796829872338.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818240399_1m0gdck",
@@ -4164,7 +4258,9 @@
           "uploadedAt": "2026-12-09T12:10:40.379Z",
           "optionId": "opt_1796818269209_rjq4m",
           "addedAt": "2026-12-09T12:11:09.209Z",
-          "githubPath": "images/page-04/owl-bear-1796829874868.jpg"
+          "githubPath": "images/page-04/owl-bear-1796829874868.jpg",
+          "repoPath": "images/page-04/owl-bear-1796829874868.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796818260771_9stm3",
@@ -4190,7 +4286,9 @@
         "height": 816,
         "sha256": "d831ed46fa4b419351c6ad15998ad8ebf1031142fd10140dcc7418d801eb05c4",
         "uploadedAt": "2026-12-09T12:13:39.528Z",
-        "githubPath": "images/page-15/gelatinous-cube-1796829877327.jpg"
+        "githubPath": "images/page-15/gelatinous-cube-1796829877327.jpg",
+        "repoPath": "images/page-15/gelatinous-cube-1796829877327.jpg",
+        "unsynced": false
       },
       "options": [
         {
@@ -4204,7 +4302,9 @@
           "uploadedAt": "2026-12-09T12:13:39.528Z",
           "optionId": "opt_1796818448366_0uvr1",
           "addedAt": "2026-12-09T12:14:08.366Z",
-          "githubPath": "images/page-15/gelatinous-cube-1796829877327.jpg"
+          "githubPath": "images/page-15/gelatinous-cube-1796829877327.jpg",
+          "repoPath": "images/page-15/gelatinous-cube-1796829877327.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818419551_dh3h014",
@@ -4217,7 +4317,9 @@
           "uploadedAt": "2026-12-09T12:13:39.528Z",
           "optionId": "opt_1796818456432_1lksk",
           "addedAt": "2026-12-09T12:14:16.432Z",
-          "githubPath": "images/page-15/gelatinous-cube-1796829880215.jpg"
+          "githubPath": "images/page-15/gelatinous-cube-1796829880215.jpg",
+          "repoPath": "images/page-15/gelatinous-cube-1796829880215.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818419560_wh3072l",
@@ -4230,7 +4332,9 @@
           "uploadedAt": "2026-12-09T12:13:39.528Z",
           "optionId": "opt_1796818460808_ei8gg",
           "addedAt": "2026-12-09T12:14:20.808Z",
-          "githubPath": "images/page-15/gelatinous-cube-1796829882627.jpg"
+          "githubPath": "images/page-15/gelatinous-cube-1796829882627.jpg",
+          "repoPath": "images/page-15/gelatinous-cube-1796829882627.jpg",
+          "unsynced": false
         },
         {
           "fileId": "unassigned_1796818419566_ags4vf6",
@@ -4243,7 +4347,9 @@
           "uploadedAt": "2026-12-09T12:13:39.528Z",
           "optionId": "opt_1796818464599_9o78j",
           "addedAt": "2026-12-09T12:14:24.599Z",
-          "githubPath": "images/page-15/gelatinous-cube-1796829886158.jpg"
+          "githubPath": "images/page-15/gelatinous-cube-1796829886158.jpg",
+          "repoPath": "images/page-15/gelatinous-cube-1796829886158.jpg",
+          "unsynced": false
         }
       ],
       "selectedOptionId": "opt_1796818448366_0uvr1",
