@@ -230,7 +230,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
           stateRef.current = localCached;
           setLoading(false);
           setSaveState('error');
-          setLastError('GITHUB_TOKEN is not set on the server. Using local IndexedDB cache.');
+          setLastError('GitHub token secret (DND) is not set on the server. Using local IndexedDB cache.');
           return;
         }
 

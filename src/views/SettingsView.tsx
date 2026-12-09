@@ -15,7 +15,7 @@ import { formatBytes } from '../lib/imageUtils';
 import { getStorageEstimate } from '../lib/storageDb';
 import { ProjectStatus } from '../types/book';
 
-const GITHUB_ENV_TEMPLATE = `GITHUB_TOKEN="your_github_personal_access_token"`;
+const GITHUB_ENV_TEMPLATE = `DND="your_github_personal_access_token"`;
 
 export function SettingsView() {
   const {
@@ -232,12 +232,12 @@ export function SettingsView() {
                   <h2 className="font-editorial text-lg font-semibold text-[#1F2421]">
                     {githubConfigured
                       ? `Connected to GitHub (${githubRepo})`
-                      : 'GITHUB_TOKEN Not Configured on Server'}
+                      : 'GitHub Secret (DND) Not Configured on Server'}
                   </h2>
                   <p className="text-xs text-[#4F5551] leading-relaxed max-w-3xl">
                     {githubConfigured
                       ? 'Uploaded artwork is resized (max 2000px long side, JPEG/WebP ~85% quality, under 2MB) and committed to images/<pageId>/<assetName>-<timestamp>.<ext> on branch main, alongside studio-state.json. IndexedDB acts as a fast local cache for instant previews and ZIP exports.'
-                      : 'Add GITHUB_TOKEN as a server-side secret with Contents read/write permissions for Meholden-106/DnD-First-Words-Book-. Until configured, edits are cached locally in browser IndexedDB.'}
+                      : 'Add DND as a server-side secret with Contents read/write permissions for Meholden-106/DnD-First-Words-Book-. Until configured, edits are cached locally in browser IndexedDB.'}
                   </p>
                 </div>
               </div>
@@ -280,7 +280,7 @@ export function SettingsView() {
                 <code className="font-mono">Meholden-106/DnD-First-Words-Book-</code>.
               </li>
               <li>
-                Add <code className="font-mono">GITHUB_TOKEN</code> in the server environment or AI Studio Secrets panel. It is read exclusively by the Express server and is never exposed to the browser.
+                Add <code className="font-mono">DND</code> (or <code className="font-mono">GITHUB_TOKEN</code>) in the server environment or AI Studio Secrets panel. It is read exclusively by the Express server and is never exposed to the browser.
               </li>
               <li>
                 All uploads commit to <code className="font-mono">images/&lt;pageId&gt;/</code> and book plans/notes/approvals commit to <code className="font-mono">studio-state.json</code> on branch <code className="font-mono">main</code>.

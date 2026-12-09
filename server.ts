@@ -20,7 +20,7 @@ const upload = multer({
 });
 
 function getGitHubToken(): string | null {
-  const raw = process.env.GITHUB_TOKEN?.trim();
+  const raw = process.env.DND?.trim() || process.env.GITHUB_TOKEN?.trim();
   return raw && raw.length > 0 ? raw : null;
 }
 
@@ -252,7 +252,7 @@ async function startServer() {
     const token = getGitHubToken();
     if (!token) {
       res.status(503).json({
-        error: 'GITHUB_TOKEN is not configured on the server.',
+        error: 'GitHub token secret (DND) is not configured on the server.',
       });
       return;
     }
@@ -281,7 +281,7 @@ async function startServer() {
     const token = getGitHubToken();
     if (!token) {
       res.status(503).json({
-        error: 'GITHUB_TOKEN is not configured on the server.',
+        error: 'GitHub token secret (DND) is not configured on the server.',
       });
       return;
     }
@@ -336,7 +336,7 @@ async function startServer() {
       const token = getGitHubToken();
       if (!token) {
         res.status(503).json({
-          error: 'GITHUB_TOKEN is not configured on the server.',
+          error: 'GitHub token secret (DND) is not configured on the server.',
         });
         return;
       }
@@ -421,7 +421,7 @@ async function startServer() {
     const token = getGitHubToken();
     if (!token) {
       res.status(503).json({
-        error: 'GITHUB_TOKEN is not configured on the server.',
+        error: 'GitHub token secret (DND) is not configured on the server.',
       });
       return;
     }
@@ -453,7 +453,7 @@ async function startServer() {
     const token = getGitHubToken();
     if (!token) {
       res.status(503).json({
-        error: 'GITHUB_TOKEN is not configured on the server.',
+        error: 'GitHub token secret (DND) is not configured on the server.',
       });
       return;
     }
