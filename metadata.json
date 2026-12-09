@@ -1,0 +1,6 @@
+{
+  "name": "Fantasy First Words – Book Planner",
+  "description": "A creative production studio and illustration asset library for planning, organising, and exporting a 28-page fantasy children's first words book.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
